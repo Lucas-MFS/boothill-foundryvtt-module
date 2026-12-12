@@ -1,4 +1,5 @@
 import {experienceChoices,spendExperience} from './experience-rules.mjs';
+import {reportImprovement} from './experience-chat.mjs';
 import {ATTRIBUTES,SKILLS} from './rules.mjs';
 import {t} from './localization.mjs';
 export class ExperienceWindow extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2) {
@@ -15,7 +16,11 @@ export class ExperienceWindow extends foundry.applications.api.HandlebarsApplica
   static async buy(event,button){
     button.disabled=true;
     try {
-      await spendExperience(this.actor,this._group,button.dataset.id,{confirm:quote=>foundry.applications.api.DialogV2.confirm({window:{title:t('Confirmar melhoria')},content:`<p><strong>${foundry.utils.escapeHTML(quote.label)}</strong>: ${quote.current} → ${quote.next}</p><p>${t('Custo')}: <strong>${quote.cost} XP</strong></p>`})});
+      const entry=await spendExperience(this.actor,this._group,button.dataset.id,{confirm:quote=>foundry.applications.api.DialogV2.confirm({window:{title:t('Confirmar melhoria')},content:`<p><strong>${foundry.utils.escapeHTML(quote.label)}</strong>: ${quote.current} → ${quote.next}</p><p>${t('Custo')}: <strong>${quote.cost} XP</strong></p>`})});
+      if(entry) {
+        try {await reportImprovement(this.actor,entry);}
+        catch(error){console.error(error);ui.notifications.warn(t('Melhoria aplicada, mas não foi possível anunciá-la no chat.'));}
+      }
     } catch(error){ui.notifications.warn(error.message);}
     finally{this.render();}
   }

@@ -656,5 +656,9 @@
   "BOOTHILL.XP.Empty": "Nenhuma melhoria disponível nesta categoria.",
   "BOOTHILL.XP.Recent": "Últimas melhorias",
   "BOOTHILL.XP.Spend": "Gastar XP",
-  "BOOTHILL.XP.LearningNote": "Combine o aprendizado com o Juiz. Perícias de trabalho começam com 2d10 ajustados pela tabela inicial; armas começam no nível 1."
+  "BOOTHILL.XP.LearningNote": "Combine o aprendizado com o Juiz. Perícias de trabalho começam com 2d10 ajustados pela tabela inicial; armas começam no nível 1.",
+  "BOOTHILL.XP.ChatAttribute": "{name} aprimorou sua {label}.",
+  "BOOTHILL.XP.ChatSkill": "{name} aprimorou sua perícia {label}.",
+  "BOOTHILL.XP.ChatLearn": "{name} aprendeu a perícia {label}.",
+  "BOOTHILL.Text.382360b3": "Melhoria aplicada, mas não foi possível anunciá-la no chat."
 }

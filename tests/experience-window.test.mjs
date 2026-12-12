@@ -21,3 +21,17 @@ test('botões do template trocam todas as categorias sem usar ações reservadas
  }
  assert.equal(actor.system.identity.xp,1000);
 });
+
+test('comprar anuncia a melhoria somente após atualizar a ficha; cancelar não anuncia',async()=>{
+ const {ExperienceWindow}=await import('../scripts/experience.mjs');const messages=[];let confirmed=false,updated=false;
+ globalThis.game.i18n.format=(key,{name,label})=>`${name} aprimorou sua ${label}.`;
+ foundry.utils={escapeHTML:s=>s.replaceAll('<','&lt;').replaceAll('>','&gt;')};
+ foundry.applications.api.DialogV2={confirm:async()=>confirmed};
+ globalThis.ChatMessage={getSpeaker:({actor})=>({actor:actor.id}),create:async message=>{assert.equal(updated,true);messages.push(message);}};
+ globalThis.ui={notifications:{warn:message=>assert.fail(message)}};
+ const actor={id:'xp',uuid:'Actor.xp-chat',name:'<João>',type:'character',isOwner:true,system:{identity:{xp:1000},attributes:{strength:12,coordination:12,observation:12},skills:{},trained:{}},getFlag:()=>[],update:async changes=>{updated=true;actor.system.identity.xp=changes['system.identity.xp'];actor.system.attributes.strength=changes['system.attributes.strength'];}};
+ const window=new ExperienceWindow(actor),button={disabled:false,dataset:{id:'strength'}};
+ await ExperienceWindow.buy.call(window,{},button);assert.equal(messages.length,0);assert.equal(updated,false);
+ confirmed=true;await ExperienceWindow.buy.call(window,{},button);
+ assert.equal(messages.length,1);assert.equal(messages[0].content,'<p>&lt;João&gt; aprimorou sua Força.</p>');assert.equal(actor.system.identity.xp,500);
+});

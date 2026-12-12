@@ -656,5 +656,9 @@
   "BOOTHILL.XP.Empty": "No improvements available in this category.",
   "BOOTHILL.XP.Recent": "Recent improvements",
   "BOOTHILL.XP.Spend": "Spend XP",
-  "BOOTHILL.XP.LearningNote": "Agree on learning with the Judge. Work skills start with 2d10 adjusted by the initial table; weapon skills start at level 1."
+  "BOOTHILL.XP.LearningNote": "Agree on learning with the Judge. Work skills start with 2d10 adjusted by the initial table; weapon skills start at level 1.",
+  "BOOTHILL.XP.ChatAttribute": "{name} improved their {label}.",
+  "BOOTHILL.XP.ChatSkill": "{name} improved their {label} skill.",
+  "BOOTHILL.XP.ChatLearn": "{name} learned the {label} skill.",
+  "BOOTHILL.Text.382360b3": "Improvement applied, but the chat announcement could not be sent."
 }
