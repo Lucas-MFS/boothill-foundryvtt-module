@@ -1,6 +1,7 @@
 # Histórico resumido
 
 ## 0.16.1
+- Janela de evolução ao lado do XP, com custos do livro, aprendizado de perícias, desconto automático e histórico de melhorias.
 - Modificador primeiro na janela de tiro, visibilidade em seletor único e botão explícito para desvincular montaria.
 - Modificador primeiro na janela de tiro, visibilidade em seletor único e botão explícito para desvincular montaria.
 - Modificadores de tiro para tamanho, alvo obscuro, escuridão e espreita; movimento do alvo marcado aplicado automaticamente.
