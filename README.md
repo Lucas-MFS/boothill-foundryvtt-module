@@ -18,6 +18,8 @@ Crie os atores e arraste armas e munições da aba Itens para suas fichas. No ar
 
 **Shift+clique** abre ajustes nas rolagens e no botão Aplicar dano. Para aplicação manual, selecione um token; ataques com alvo marcado podem aplicar dano automaticamente com um Juiz conectado.
 
+Nos encontros, **Lados e modo** configura combate ou tiroteio e agrupa os participantes pela disposição dos tokens. O juiz usa **Próxima fase** para conduzir declarações, resolução e lances. Após um teste bem-sucedido de Táticas, registre o bônus de +1 nessa configuração; ele dura toda a luta. O controle de fases e os lances orientam a mesa, sem agendar automaticamente cada disparo.
+
 ## Desenvolvimento
 
 Execute `npm test` com Node.js 24 ou superior. Consulte o [histórico resumido](CHANGELOG.md).
