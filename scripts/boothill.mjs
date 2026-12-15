@@ -39,7 +39,6 @@ class NpcData extends CharacterData {
     const schema=super.defineSchema(),{SchemaField,NumberField,BooleanField}=foundry.data.fields;
     schema.attributes=new SchemaField(Object.fromEntries(Object.keys(NPC_ATTRIBUTES).map(id=>[id,new NumberField({required:true,nullable:false,integer:true,min:0,initial:0})])));
     schema.identity=new SchemaField({ambidextrous:new BooleanField({initial:false})});
-    delete schema.inventory;delete schema.carryCapacity;
     return schema;
   }
 }
