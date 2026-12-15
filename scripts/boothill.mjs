@@ -3,6 +3,7 @@ import {ExperienceWindow} from './experience.mjs';
 import {promptShootingModifiers} from './shooting-modifiers.mjs';
 import {remainingHealth,registerHealthResource} from './health-resource.mjs';
 import {registerMovementRuler} from './movement-ruler.mjs';
+import {registerEncounters} from './encounter.mjs';
 import {attackAnimal} from './animal-attack.mjs';
 import {AmmunitionData,AmmunitionSheet} from './ammunition.mjs';
 import {reloadWithReserve,inventoryItems} from './ammunition-rules.mjs';
@@ -458,6 +459,7 @@ Hooks.once('init',()=>{
 
 registerHealthResource();
 registerMovementRuler();
+registerEncounters();
 
 // Keep hand limits consistent for both the actor sheet and the embedded item sheet.
 Hooks.on('preUpdateItem',(item,changes)=>{

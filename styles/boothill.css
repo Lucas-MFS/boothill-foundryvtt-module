@@ -1,4 +1,5 @@
 @import url('./character-panels.css');
+@import url('./encounter.css');
 /* Sheet styles are scoped to the Boot Hill application. */
 .boothill { --bh-paper:#eeece4; --bh-ink:#292923; --bh-muted:#77756b; --bh-rule:#c4c1b5; --bh-accent:#5e392b; --color-text-primary:var(--bh-ink); --color-text-secondary:var(--bh-muted); }
 .boothill .window-content { padding:0; background:var(--bh-paper); color:var(--bh-ink); overflow:hidden; }

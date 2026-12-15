@@ -1,0 +1,22 @@
+.bh-encounter { flex:none; margin:6px 8px; padding:10px; border:1px solid #bcb6a7; border-radius:6px; background:#e7e2d5; color:#292923; font:13px/1.4 Arial,sans-serif; }
+.bh-encounter header {display:flex;align-items:center;gap:6px;border-bottom:1px solid #c4bdad;padding-bottom:6px;}
+.bh-encounter header span {margin-left:auto;font-size:11px;color:#625c50;}
+.bh-side-scores {display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;}
+.bh-side-scores span {display:flex;gap:8px;align-items:center;padding:3px 7px;border-radius:4px;background:#d6cebe;}
+.bh-side-scores b {font-size:17px;}
+.bh-phase-title {display:block;color:#5e392b;}
+.bh-encounter p {margin:4px 0 8px;font-size:12px;}
+.bh-phase-controls {display:flex;flex-wrap:wrap;gap:5px;}
+.bh-encounter button {width:auto;flex:1 1 auto;padding:4px 6px;min-height:28px;background:#f4f0e5;color:#392e25;border:1px solid #b3a996;border-radius:4px;font:12px Arial,sans-serif;box-shadow:none;}
+.bh-encounter button:hover {background:#fffaf0;border-color:#5e392b;}
+.bh-encounter button:disabled {opacity:.45;cursor:default;}
+.bh-encounter-message {padding:8px;color:#292923;background:#eee9dc;border-left:3px solid #77543d;border-radius:3px;}
+.bh-encounter-message h3 {color:#5e392b;margin:5px 0;font-size:17px;border:0;}
+.bh-encounter-message p {margin:5px 0;}
+.boothill .bh-encounter-config {padding:10px;color:var(--bh-ink);background:var(--bh-paper);max-height:65vh;overflow:auto;}
+.bh-encounter-config label {display:flex;align-items:center;gap:8px;margin:6px 0;}
+.bh-encounter-config select {flex:1;min-width:110px;}
+.boothill .bh-encounter-config table {background:transparent;color:var(--bh-ink);}
+.boothill .bh-encounter-config th {background:#d1caba;color:var(--bh-ink);text-shadow:none;}
+.boothill .bh-encounter-config tbody tr:nth-child(even) {background:#00000009;}
+.boothill .bh-encounter-config input[type=checkbox] {flex:none;margin:0;}

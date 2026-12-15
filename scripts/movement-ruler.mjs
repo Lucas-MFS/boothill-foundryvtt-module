@@ -1,5 +1,6 @@
 import {t} from './localization.mjs';
 import {movementDistances,healthSummary} from './combat-rules.mjs';
+import {encounterPeriod} from './encounter-rules.mjs';
 const IDS=['crawl','walk','dodge','run','horseWalk','trot','gallop'];
 export const WITHIN=0x299b58,BEYOND=0xd74444;
 export function metersPerUnit(units) {
@@ -47,7 +48,8 @@ export function createMovementRuler(Base) {
     _preparePath(path) {
       super._preparePath(path);
       const factor=metersPerUnit(canvas.grid.units);
-      this.bhLimit=movementLimit(this.token.actor,resolveMount(this.token.document),game.settings.get('boothill','movementPeriod'));
+      const period=encounterPeriod(game.combat,this.token.actor,game.settings.get('boothill','movementPeriod'));
+      this.bhLimit=movementLimit(this.token.actor,resolveMount(this.token.document),period);
       if(this.bhLimit===null||factor===null) {this.bhLimit=null;return;}
       markMovementPath(path,this.bhLimit,factor,p=>this.token.document.getCenterPoint(p));
     }

@@ -1,5 +1,9 @@
 # Histórico resumido
 
+## 0.16.2
+- Combate por lados definidos pela disposição dos tokens, iniciativa em d6, declarações e seis lances de tiroteio, com avisos e avanço pelo juiz.
+- Modo do encontro aplicado à régua; bônus de Táticas pode ser registrado para toda a luta.
+
 ## 0.16.1
 - Janela de XP alinhada à paleta das fichas e anúncio no chat após aprimorar atributos, perícias ou aprender novas perícias.
 - Corrigidas a navegação entre categorias de evolução e a legibilidade dos botões de XP.
