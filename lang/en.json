@@ -696,5 +696,7 @@
   "BOOTHILL.Text.650a6166": "Roll sides",
   "BOOTHILL.Text.9c49d22c": "Previous phase",
   "BOOTHILL.Text.88c5f2f6": "Next phase",
-  "BOOTHILL.Text.d21413de": "Round"
+  "BOOTHILL.Text.d21413de": "Round",
+  "BOOTHILL.Commerce.Money": "Money ($)",
+  "BOOTHILL.Commerce.Price": "Price ($)"
 }

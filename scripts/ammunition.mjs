@@ -2,7 +2,7 @@ import {t} from './localization.mjs';
 export class AmmunitionData extends foundry.abstract.TypeDataModel {
  static defineSchema() {
   const {NumberField,StringField}=foundry.data.fields;
-  return {quantity:new NumberField({required:true,nullable:false,integer:true,min:0,initial:50}),weight:new NumberField({required:true,nullable:false,min:0,initial:0}),caliber:new StringField({initial:''}),notes:new StringField({initial:''})};
+  return {price:new NumberField({required:true,nullable:false,min:0,initial:0}),quantity:new NumberField({required:true,nullable:false,integer:true,min:0,initial:50}),weight:new NumberField({required:true,nullable:false,min:0,initial:0}),caliber:new StringField({initial:''}),notes:new StringField({initial:''})};
  }
 }
 export class AmmunitionSheet extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2) {

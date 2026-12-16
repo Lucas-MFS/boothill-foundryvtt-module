@@ -1,6 +1,7 @@
 # Histórico resumido
 
 ## 0.16.2
+- Dinheiro nos inventários de personagem, NPC e cavalo; preço nas fichas de armas e munição, com centavos.
 - NPCs compartilham o inventário da ficha de personagem, com itens, munição, quantidade, peso e carga editáveis.
 - Combate por lados definidos pela disposição dos tokens, iniciativa em d6, declarações e seis lances de tiroteio, com avisos e avanço pelo juiz.
 - Modo do encontro aplicado à régua; bônus de Táticas pode ser registrado para toda a luta.

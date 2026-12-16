@@ -7,7 +7,7 @@
     <fieldset class="bh-weapon-fields bh-weapon-model" {{#unless editable}}disabled{{/unless}}>
       <label>{{localize 'BOOTHILL.Text.dcd228f'}}<select name="system.model" title="{{localize 'BOOTHILL.Text.c33109cc'}}">{{#each models}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
       <label>{{localize 'BOOTHILL.Text.8b23c081'}}<input type="number" min="0" step="0.01" name="system.weight" value="{{system.weight}}"></label><label>{{localize 'BOOTHILL.Text.3305c389'}}<input name="system.caliber" value="{{system.caliber}}" placeholder="{{localize 'BOOTHILL.Text.bb048c19'}}"></label>
-      <label>{{localize 'BOOTHILL.Text.1e519b03'}}<select name="system.hands">{{#each grips}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize 'BOOTHILL.Commerce.Price'}}<input type="number" name="system.price" value="{{system.price}}" min="0" step="0.01" data-step="0.01"></label><label>{{localize 'BOOTHILL.Text.1e519b03'}}<select name="system.hands">{{#each grips}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     </fieldset>
     <section class="bh-section bh-weapon-section"><h2>{{localize 'BOOTHILL.Text.eae3cc8a'}}</h2>
       <fieldset class="bh-weapon-fields bh-weapon-numbers" {{#unless editable}}disabled{{/unless}}>

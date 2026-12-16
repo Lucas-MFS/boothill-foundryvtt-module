@@ -1,5 +1,9 @@
 @import url('./character-panels.css');
 @import url('./encounter.css');
+.boothill .bh-inventory-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
+.boothill .bh-inventory-heading h2 {margin:0;flex:1;}
+.boothill .bh-money {display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;}
+.boothill .bh-money input {width:90px;text-align:right;}
 /* Sheet styles are scoped to the Boot Hill application. */
 .boothill { --bh-paper:#eeece4; --bh-ink:#292923; --bh-muted:#77756b; --bh-rule:#c4c1b5; --bh-accent:#5e392b; --color-text-primary:var(--bh-ink); --color-text-secondary:var(--bh-muted); }
 .boothill .window-content { padding:0; background:var(--bh-paper); color:var(--bh-ink); overflow:hidden; }
