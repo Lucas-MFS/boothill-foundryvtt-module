@@ -1,6 +1,7 @@
 @import url('./dark.css');
 @import url('./character-panels.css');
 @import url('./encounter.css');
+.items-sidebar .directory-list .directory-item img { object-fit:contain; object-position:center; }
 .boothill .bh-inventory-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
 .boothill .bh-inventory-heading h2 {margin:0;flex:1;}
 .boothill .bh-money {display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;}
