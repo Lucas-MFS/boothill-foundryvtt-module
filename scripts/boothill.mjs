@@ -1,3 +1,4 @@
+import {registerItemPiles,enablePileDrag} from './item-piles.mjs';
 import {BasicItemData,BasicItemSheet} from './basic-item.mjs';
 import {retained} from './recovery.mjs';
 import {RestWindow} from './weekly-rest.mjs';
@@ -71,6 +72,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     mountLink?.addEventListener('dblclick',()=>this.openMount());
     mountLink?.addEventListener('keydown',event=>{if(event.key==='Enter') this.openMount();});
     if(!this.isEditable) return;
+    enablePileDrag(this.element,this.actor);
     if(['character','npc'].includes(this.actor.type)) {
       this.element.addEventListener('dragover',event=>event.preventDefault());
       this.element.addEventListener('drop',async event=>{
@@ -458,6 +460,7 @@ export class WildAnimalSheet extends HorseSheet {
 }
 registerChatCards();
 registerMelee();
+Hooks.once('item-piles-ready',registerItemPiles);
 Hooks.once('init',()=>{
   CONFIG.Actor.dataModels.character=CharacterData;
   CONFIG.Actor.dataModels.npc=NpcData;
