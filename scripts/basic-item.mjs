@@ -2,6 +2,8 @@ export class BasicItemData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const {HTMLField,NumberField}=foundry.data.fields;
     return {
+      // Item Piles writes quantity on sealed vault data even for non-stackable items.
+      quantity:new NumberField({required:true,nullable:false,integer:true,initial:1,min:1,max:1}),
       description:new HTMLField({required:true,nullable:false,blank:true,initial:''}),
       price:new NumberField({required:true,nullable:false,min:0,initial:0}),
       weight:new NumberField({required:true,nullable:false,min:0,initial:0})

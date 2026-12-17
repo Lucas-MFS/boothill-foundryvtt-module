@@ -12,7 +12,7 @@ test('item básico tem descrição HTML, preço e peso, além do nome nativo',as
       ux:{TextEditor:{implementation:{enrichHTML:async(html,options)=>options.secrets?html:'public'}}}}};
   const {BasicItemData,BasicItemSheet}=await import('../scripts/basic-item.mjs');
   const fields=BasicItemData.defineSchema();
-  assert.deepEqual(Object.keys(fields).sort(),['description','price','weight']);
+  assert.deepEqual(Object.keys(fields).sort(),['description','price','quantity','weight']);
   assert.ok(fields.description instanceof RichText);
   for(const field of [fields.price,fields.weight])assert.equal(field.options.min,0);
   assert.deepEqual(JSON.parse(read('system.json')).documentTypes.Item.basic.htmlFields,['description']);
