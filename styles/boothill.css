@@ -403,8 +403,6 @@ select[data-bh-pellets-count] option {
 
 .bh-roll-card .bh-horse-target {display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:32px;margin:8px 0;background:#e4dac6;color:#302b24;border:1px solid #b5ac99;border-radius:4px;}
 
-/* Place the texture on the sheet itself so inner surfaces cannot hide it. */
-.boothill .window-content .bh-page {background-color:var(--bh-paper);background-image:linear-gradient(rgba(238,236,228,.70),rgba(238,236,228,.70)),url('../assets/paper-texture.webp?v=0.12.9');background-size:cover;background-position:center;background-repeat:no-repeat;}
 
 .boothill .bh-audio-config {height:auto;padding:18px;gap:12px;font-size:12px;}
 .boothill .bh-audio-file {display:flex;gap:7px;}
@@ -442,29 +440,41 @@ select[data-bh-pellets-count] option {
 .bh-roll-card .bh-pellet-context {margin:10px 0 0;padding:7px;border:1px solid #b5ac99;border-radius:3px;background:#e4dac6;color:#514128;font:12px/1.4 Georgia,serif;}
 
 /* Weekly rest */
-.boothill .bh-health .bh-open-rest,.boothill .bh-week button {
-  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:32px;
-  border:1px solid #654632;border-radius:4px;background:#654632;color:#fffaf1;
-  font:bold 13px Georgia,serif;box-shadow:none;
+.boothill .bh-health .bh-open-rest,
+.boothill .bh-week button {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:auto;min-height:0;height:28px;padding:0 12px;
+  border:1px solid var(--bh-rule);border-radius:2px;background:transparent;
+  color:var(--bh-ink);font:12px Arial,sans-serif;box-shadow:none;text-shadow:none;
 }
-.boothill .bh-open-rest:hover,.boothill .bh-week button:hover {background:#493224;}
-.boothill .bh-week {padding:16px;overflow:auto;max-height:80vh;font:14px/1.4 Arial,sans-serif;color:var(--bh-ink);}
+.boothill .bh-health .bh-open-rest {margin:0 auto;font-size:11px;height:25px;}
+.boothill .bh-week button {margin:14px 0 0 auto;min-width:112px;}
+.boothill :is(.bh-health .bh-open-rest,.bh-week button):enabled:is(:hover,:focus-visible) {
+  border-color:var(--bh-accent);background:#74513512;color:var(--bh-accent);
+}
+.boothill .bh-week button:disabled {color:var(--bh-muted);cursor:default;opacity:1;}
+.boothill .bh-week {padding:16px 18px;overflow:auto;max-height:80vh;font:13px/1.4 Arial,sans-serif;color:var(--bh-ink);background:var(--bh-paper);}
 .boothill .bh-week [hidden] {display:none;}
-.boothill .bh-care {display:flex;align-items:center;gap:8px;font-weight:bold;cursor:pointer;}
-.boothill .bh-care input {appearance:auto;accent-color:#385f42;width:16px;height:16px;margin:0;flex:none;}
+.boothill .bh-week h2 {
+  margin:0;padding:0 0 5px;border:0;border-bottom:2px solid var(--bh-ink);
+  color:var(--bh-ink);font:bold 17px/1.4 Georgia,serif;text-shadow:none;
+}
+.boothill .bh-care {display:flex;align-items:center;gap:7px;padding:12px 0;cursor:pointer;}
+.boothill .bh-care input {appearance:auto;color-scheme:light;accent-color:var(--bh-accent);width:14px;height:14px;margin:0;flex:none;}
 .boothill .bh-care input::before,.boothill .bh-care input::after {content:none;}
-.boothill .bh-week table {width:100%;margin:14px 0 8px;background:transparent;color:inherit;border:0;}
-.boothill .bh-week :is(th,td) {padding:7px 10px;text-align:left;border-bottom:1px solid var(--bh-rule);background:transparent;color:inherit;text-shadow:none;}
-.boothill .bh-week thead {background:#ded7c8;color:inherit;text-shadow:none;}
-.boothill .bh-week tbody tr {background:transparent;}
-.boothill .bh-week tbody th {width:40%;font-weight:normal;}
-.boothill .bh-drops,.boothill .bh-legend {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
-.boothill .bh-drops i {font-size:16px;width:17px;text-align:center;margin:0;}
-.boothill .bh-week .bh-light {color:#65696c;}
-.boothill .bh-week .bh-serious {color:#ac3025;}
-.boothill .bh-week .fa-bandage {color:#28703f;}
-.boothill .bh-legend {font-size:12px;gap:16px;}
-.boothill .bh-week-total {padding:10px 12px;background:#e1e5d9;margin:16px 0;border-left:3px solid #487452;}
-.boothill .bh-week-total > * {display:flex;justify-content:space-between;gap:12px;}
-.boothill .bh-week-total strong {color:#285338;margin-bottom:3px;}
-.boothill .bh-week button:disabled {opacity:.55;}
+.boothill .bh-week table {width:100%;margin:0;background:transparent;color:inherit;border:0;table-layout:fixed;}
+.boothill .bh-week :is(th,td) {padding:6px;text-align:left;border-bottom:1px solid var(--bh-rule);background:transparent;color:inherit;text-shadow:none;font-weight:normal;}
+.boothill .bh-week :is(thead,tbody,tr) {background:transparent;border:0;color:inherit;text-shadow:none;}
+.boothill .bh-week thead th {font:11px Arial,sans-serif;color:var(--bh-muted);background:#302b2010;}
+.boothill .bh-week th:first-child {width:38%;}
+.boothill .bh-drops,.boothill .bh-legend {display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+.boothill .bh-drops i {font-size:15px;width:16px;text-align:center;margin:0;}
+.boothill .bh-week .bh-light {color:#696967;}
+.boothill .bh-week .bh-serious {color:#a03932;}
+.boothill .bh-week .fa-bandage {color:#397045;}
+.boothill .bh-legend {font-size:11px;gap:14px;padding:9px 0 12px;}
+.boothill .bh-week p {margin:0;padding:12px 0 18px;color:var(--bh-muted);text-align:center;}
+.boothill .bh-week-total {border-block:1px solid var(--bh-rule);padding:9px 0;font-variant-numeric:tabular-nums;}
+.boothill .bh-week-total > * {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.boothill .bh-week-total strong {font:bold 15px Georgia,serif;margin-bottom:4px;}
+.boothill .bh-week-total span {font-size:12px;}

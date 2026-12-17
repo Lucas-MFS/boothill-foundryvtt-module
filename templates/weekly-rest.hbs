@@ -1,4 +1,5 @@
 <div class="bh-week">
+  <h2>{{localize 'BOOTHILL.Rest.Title'}}</h2>
   <label class="bh-care"><input type="checkbox" name="medicalCare" {{#if blocked}}disabled{{/if}}> {{localize 'BOOTHILL.Rest.Care'}}</label>
   {{#if mortal}}<p role="alert">{{localize 'BOOTHILL.Rest.Mortal'}}</p>{{else}}
   {{#each plans}}
@@ -21,11 +22,11 @@
       <span><i class="fa-solid fa-bandage"></i> {{localize 'BOOTHILL.Rest.Healed'}}</span>
     </div>
     {{else}}<p>{{localize 'BOOTHILL.Rest.Empty'}}</p>{{/if}}
-    <div class="bh-week-total" aria-live="polite">
+    {{#unless ../blocked}}<div class="bh-week-total" aria-live="polite">
       <strong>{{localize 'BOOTHILL.Rest.Summary'}} <b>{{healed}} / {{total}}</b></strong>
       <span>{{localize 'BOOTHILL.Text.e7bd4282'}} <b>{{before}} → {{points}}</b></span>
       {{#if temporary}}<span>{{localize 'BOOTHILL.Text.7bf8a3bd'}} <b>{{temporary}} → 0</b></span>{{/if}}
-    </div>
+    </div>{{/unless}}
   </div>
   {{/each}}{{/if}}
   <button type="button" data-action="applyWeek" {{#if blocked}}disabled{{/if}}><i class="fa-solid fa-bed"></i> {{localize 'BOOTHILL.Rest.Apply'}}</button>
