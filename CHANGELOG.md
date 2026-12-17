@@ -1,6 +1,7 @@
 # Histórico resumido
 
 ## 0.16.2
+- Descanso em dias com recuperação individual, prévia, redução das penalidades e teste de Sorte para feridas graves sem tratamento.
 - Descanso semanal para personagens e NPCs com prévia por local, atendimento médico opcional e recuperação de pontos temporários.
 - Contraste dos menus de seleção em fichas claras com o tema escuro.
 - Dinheiro nos inventários de personagem, NPC e cavalo; preço nas fichas de armas e munição, com centavos.

@@ -478,3 +478,16 @@ select[data-bh-pellets-count] option {
 .boothill .bh-week-total > * {display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .boothill .bh-week-total strong {font:bold 15px Georgia,serif;margin-bottom:4px;}
 .boothill .bh-week-total span {font-size:12px;}
+
+.boothill .bh-days {display:flex;align-items:center;gap:5px;margin-top:12px;flex-wrap:wrap;}
+.boothill .bh-days label {display:flex;align-items:center;gap:6px;margin-right:auto;}
+.boothill .bh-days input {width:64px;height:27px;color:var(--bh-ink);background:transparent;border:1px solid var(--bh-rule);border-radius:2px;text-align:center;font-weight:bold;color-scheme:light;}
+.boothill .bh-days button {min-width:0;margin:0;padding:0 8px;font-size:11px;}
+.boothill .bh-days button[aria-pressed=true] {border-color:var(--bh-accent);background:#74513520;}
+.boothill .bh-week small {display:block;color:#625c50;margin:0 0 10px;font-size:11px;}
+.boothill .bh-week p[role=alert] {color:#8d3129;font-size:12px;padding:8px 0;}
+.boothill .bh-drops i {cursor:help;}
+.boothill .bh-drops .fa-droplet::before {
+  background:linear-gradient(to top,currentColor var(--fill),#c9c6bb var(--fill));
+  background-clip:text;-webkit-text-fill-color:transparent;
+}

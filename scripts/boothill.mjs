@@ -1,4 +1,5 @@
-import {WeeklyRestWindow} from './weekly-rest.mjs';
+import {retained} from './recovery.mjs';
+import {RestWindow} from './weekly-rest.mjs';
 import {t,localized} from './localization.mjs';
 import {ExperienceWindow} from './experience.mjs';
 import {promptShootingModifiers} from './shooting-modifiers.mjs';
@@ -30,7 +31,11 @@ class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const {SchemaField,NumberField,StringField,BooleanField,ArrayField}=foundry.data.fields;
     const level=()=>new NumberField({required:true,nullable:false,integer:true,min:0,initial:0});
-    const health=new SchemaField({mortal:new BooleanField({initial:false}),mortalLocation:new StringField({initial:''}),points:level(),temporary:level(),locations:new SchemaField(Object.fromEntries(Object.keys(LOCATIONS).map(id=>[id,new SchemaField({light:level(),serious:level()})])))});
+    const wounds=new ArrayField(new SchemaField({
+      id:new StringField(),kind:new StringField(),damage:level(),days:level(),progress:level(),
+      untreated:level(),stable:new BooleanField({initial:false})
+    }),{initial:[]});
+    const health=new SchemaField({wounds,mortal:new BooleanField({initial:false}),mortalLocation:new StringField({initial:''}),points:level(),temporary:level(),locations:new SchemaField(Object.fromEntries(Object.keys(LOCATIONS).map(id=>[id,new SchemaField({light:level(),serious:level()})])))});
     const combat=new SchemaField({stronger:new BooleanField({initial:false}),bladeReady:new BooleanField({initial:false}),movement:new StringField({initial:'still',choices:Object.keys(MOVEMENTS)}),movementRound:new NumberField({nullable:true,initial:null}),movementCombat:new StringField({initial:''}),primaryWeapon:new StringField({initial:''}),dualFire:new BooleanField({initial:true}),range:new StringField({initial:'short',choices:['close','short','long','extreme']})});
     return {mount:new SchemaField({uuid:new StringField({initial:''}),tokenUuid:new StringField({initial:''}),mounted:new BooleanField({initial:false})}),health,combat,money:new NumberField({required:true,nullable:false,min:0,initial:0}),inventory:new ArrayField(new SchemaField({id:new StringField(),name:new StringField(),quantity:new NumberField({min:1,integer:true,initial:1}),weight:new NumberField({min:0,initial:0})}),{initial:[]}),carryCapacity:new NumberField({min:0,initial:0}),identity:new SchemaField({player:new StringField({initial:''}),age:level(),xp:level(),ambidextrous:new BooleanField({initial:false})}),attributes:new SchemaField(Object.fromEntries(Object.keys(ATTRIBUTES).map(id=>[id,level()]))),skills:new SchemaField(Object.fromEntries(SKILLS.map(s=>[s.id,level()]))),trained:new SchemaField(Object.fromEntries(SKILLS.filter(s=>s.kind==='work').map(s=>[s.id,new BooleanField({nullable:true,initial:null})])))};
   }
@@ -248,7 +253,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       this._healthChanges={};
       await this.actor.update(changes);
     }
-    this._restWindow??=new WeeklyRestWindow(this.actor);
+    this._restWindow??=new RestWindow(this.actor);
     await this._restWindow.render({force:true});
   }
   static async toggleMortal() {if(this.isEditable) await this.actor.update({'system.health.mortal':!this.actor.system.health.mortal});}
@@ -494,6 +499,20 @@ Hooks.on('deleteCombat',async combat=>{
 Hooks.on('renderApplicationV2',app=>{
  if(!app.element?.classList.contains('boothill')) return;
  for(const input of app.element.querySelectorAll('input[type="number"]')) input.step=input.dataset.step??'1';
+});
+
+// Discard records removed through the editable body map, even before the next rest.
+Hooks.on('preUpdateActor',(actor,change)=>{
+  const edit=change.system?.health;
+  if(!edit?.locations||edit.wounds||!['character','npc'].includes(actor.type))return;
+  const health=actor.system.health;
+  const locations=foundry.utils.mergeObject(structuredClone(health.locations),edit.locations,{inplace:false});
+  const kept=retained({locations,wounds:health.wounds});
+  if(kept.length!==health.wounds.length)edit.wounds=kept;
+  const weekly=actor.getFlag('boothill','weeklyRest');
+  if(weekly)for(const [id,count] of Object.entries(weekly)){
+    if(locations[id]?.light<count)foundry.utils.setProperty(change,'flags.boothill.weeklyRest.'+id,locations[id].light);
+  }
 });
 
 // Refresh open rider sheets when their actual mount's health changes.

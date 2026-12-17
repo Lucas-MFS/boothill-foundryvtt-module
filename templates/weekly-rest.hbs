@@ -1,18 +1,22 @@
 <div class="bh-week">
-  <h2>{{localize 'BOOTHILL.Rest.Title'}}</h2>
+  <h2>{{localize 'BOOTHILL.Rest.Period'}}</h2>
+  <div class="bh-days">
+    <label>{{localize 'BOOTHILL.Rest.Days'}} <input name="days" type="number" min="1" step="1" required value="7"></label>
+    <button type="button" data-days="1">1 {{localize 'BOOTHILL.Rest.Day'}}</button>
+    <button type="button" data-days="3">3 {{localize 'BOOTHILL.Rest.Unit'}}</button>
+    <button type="button" data-days="7">7 {{localize 'BOOTHILL.Rest.Unit'}}</button>
+    <button type="button" data-days="14">14 {{localize 'BOOTHILL.Rest.Unit'}}</button>
+  </div>
   <label class="bh-care"><input type="checkbox" name="medicalCare" {{#if blocked}}disabled{{/if}}> {{localize 'BOOTHILL.Rest.Care'}}</label>
-  {{#if mortal}}<p role="alert">{{localize 'BOOTHILL.Rest.Mortal'}}</p>{{else}}
-  {{#each plans}}
-  <div data-preview="{{@index}}" {{#unless @first}}hidden{{/unless}}>
+  <p data-invalid hidden role="alert">{{localize 'BOOTHILL.Rest.Invalid'}}</p>
+  <div data-preview>
+    {{#if mortal}}<p role="alert">{{localize 'BOOTHILL.Rest.Mortal'}}</p>{{else}}
     {{#if rows.length}}
     <table>
       <thead><tr><th scope="col">{{localize 'BOOTHILL.Rest.Location'}}</th><th scope="col">{{localize 'BOOTHILL.Rest.Wounds'}}</th></tr></thead>
       <tbody>{{#each rows}}
         <tr><th scope="row">{{label}}</th><td><div class="bh-drops">
-          {{#each icons}}
-          {{#if healed}}<i class="fa-solid fa-bandage" role="img" aria-label="{{localize 'BOOTHILL.Rest.Healed'}}" title="{{localize 'BOOTHILL.Rest.Healed'}}"></i>
-          {{else}}<i class="fa-solid fa-droplet bh-{{kind}}" role="img" aria-label="{{localize key}}" title="{{localize key}}"></i>{{/if}}
-          {{/each}}
+          {{#each icons}}<i data-wound role="img"></i>{{/each}}
         </div></td></tr>
       {{/each}}</tbody>
     </table>
@@ -22,12 +26,15 @@
       <span><i class="fa-solid fa-bandage"></i> {{localize 'BOOTHILL.Rest.Healed'}}</span>
     </div>
     {{else}}<p>{{localize 'BOOTHILL.Rest.Empty'}}</p>{{/if}}
-    {{#unless ../blocked}}<div class="bh-week-total" aria-live="polite">
-      <strong>{{localize 'BOOTHILL.Rest.Summary'}} <b>{{healed}} / {{total}}</b></strong>
-      <span>{{localize 'BOOTHILL.Text.e7bd4282'}} <b>{{before}} → {{points}}</b></span>
+    {{#if unassigned}}<p role="alert">{{localize 'BOOTHILL.Rest.Mismatch'}}</p>{{else}}
+    {{#if estimated}}<small>{{localize 'BOOTHILL.Rest.Estimate'}}</small>{{/if}}
+    {{#unless blocked}}<div class="bh-week-total" aria-live="polite">
+      <strong>{{localize 'BOOTHILL.Rest.Summary'}} <b data-value="count"></b></strong>
+      <span>{{localize 'BOOTHILL.Rest.Gain'}} <b data-value="gain"></b></span>
+      <span>{{localize 'BOOTHILL.Text.e7bd4282'}} <b data-value="points"></b></span>
       {{#if temporary}}<span>{{localize 'BOOTHILL.Text.7bf8a3bd'}} <b>{{temporary}} → 0</b></span>{{/if}}
-    </div>{{/unless}}
+    </div>{{/unless}}{{/if}}{{/if}}
+    <p data-check hidden role="alert"></p>
   </div>
-  {{/each}}{{/if}}
-  <button type="button" data-action="applyWeek" {{#if blocked}}disabled{{/if}}><i class="fa-solid fa-bed"></i> {{localize 'BOOTHILL.Rest.Apply'}}</button>
+  <button type="button" data-action="applyRest" disabled><i class="fa-solid fa-bed"></i> {{localize 'BOOTHILL.Rest.Apply'}}</button>
 </div>

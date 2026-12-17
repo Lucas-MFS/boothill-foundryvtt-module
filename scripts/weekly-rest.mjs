@@ -1,77 +1,102 @@
 import {LOCATIONS} from './combat-rules.mjs';
+import {preview} from './recovery.mjs';
 
-const label = key => game.i18n.localize('BOOTHILL.Rest.'+key);
+const label=key=>game.i18n.localize('BOOTHILL.Rest.'+key);
+const number=ticks=>(ticks/14).toLocaleString(game.i18n.lang,{maximumFractionDigits:2});
 
-export function weeklyRest(health, progress={}, care=false) {
-  const rows=[];
-  let recovery=0, healed=0, total=0;
-  const changes={}, next={};
-  for(const [id,{light,serious}] of Object.entries(health.locations)){
-    const halfway=Math.min(light,progress[id]??0);
-    const remaining=care?0:light-halfway;
-    next[id]=remaining;
-    recovery+=halfway+(light-halfway)*(care?2:1)+(care?serious:0);
-    total+=light+serious;
-    healed+=light-remaining;
-    if(light!==remaining) changes['system.health.locations.'+id+'.light']=remaining;
-    if(light+serious) rows.push({id,light,serious,remaining});
-  }
-  const points=Math.max(0,health.points-recovery);
-  for(const row of rows){
-    const resolved=care&&points===0;
-    if(resolved&&row.serious){
-      changes['system.health.locations.'+row.id+'.serious']=0;
-      healed+=row.serious;
-    }
-    row.label=LOCATIONS[row.id];
-    row.icons=[
-      ...Array.from({length:row.light},(_,i)=>({kind:'light',key:'BOOTHILL.Rest.light',healed:i<row.light-row.remaining})),
-      ...Array.from({length:row.serious},()=>({kind:'serious',key:'BOOTHILL.Rest.serious',healed:resolved}))
-    ];
-  }
-  changes['system.health.points']=points;
-  changes['system.health.temporary']=0;
-  changes['flags.boothill.weeklyRest']=next;
-  return {rows,healed,total,points,changes,temporary:health.temporary,before:health.points,
-    blocked:health.mortal||(!total&&!health.temporary),mortal:health.mortal};
-}
-
-export class WeeklyRestWindow extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
+export class RestWindow extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
   constructor(actor){super();this.actor=actor;}
-  static DEFAULT_OPTIONS={classes:['boothill','bh-rest'],tag:'section',position:{width:420,height:'auto'},actions:{applyWeek:WeeklyRestWindow.applyWeek}};
+  static DEFAULT_OPTIONS={classes:['boothill','bh-rest'],tag:'section',position:{width:440,height:'auto'},actions:{applyRest:RestWindow.applyRest}};
   static PARTS={main:{template:'systems/boothill/templates/weekly-rest.hbs'}};
   get title(){return label('Title')+' · '+this.actor.name;}
   snapshot(){
-    const {points,temporary,mortal,locations}=this.actor.system.health;
-    return JSON.stringify({health:{points,temporary,mortal,locations},progress:this.actor.getFlag('boothill','weeklyRest')??{}});
+    const {points,temporary,mortal,locations,wounds}=this.actor.system.health;
+    return JSON.stringify({health:{points,temporary,mortal,locations,wounds},luck:this.actor.system.attributes.luck,
+      weekly:this.actor.getFlag('boothill','weeklyRest')??{}});
   }
   async _prepareContext(){
     this.original=this.snapshot();
-    const {health,progress}=JSON.parse(this.original);
-    this.plans=[false,true].map(care=>weeklyRest(health,progress,care));
-    return {plans:this.plans,blocked:this.plans[0].blocked,mortal:health.mortal};
+    const {health,weekly}=JSON.parse(this.original);
+    const {rows,estimated,unassigned,blocked}=preview(health,7,false,weekly);
+    return {rows:rows.map(row=>({...row,label:LOCATIONS[row.id]})),estimated,unassigned,blocked,
+      mortal:health.mortal,temporary:health.temporary};
   }
   _onRender(context,options){
     super._onRender(context,options);
-    const checkbox=this.element.querySelector('[name="medicalCare"]');
-    checkbox.addEventListener('change',()=>{
-      this.element.querySelectorAll('[data-preview]').forEach(panel=>{
-        panel.hidden=Number(panel.dataset.preview)!==Number(checkbox.checked);
-      });
-    });
-  }
-  static async applyWeek(){
-    if(this.saving||!this.actor.isOwner)return;
-    if(this.original!==this.snapshot()){
-      ui.notifications.warn(label('Changed'));
-      return this.render({force:true});
+    const root=this.element;
+    const input=root.querySelector('[name="days"]');
+    input.addEventListener('input',()=>this.refresh());
+    root.querySelector('[name="medicalCare"]').addEventListener('change',()=>this.refresh());
+    for(const b of root.querySelectorAll('[data-days]')){
+      b.addEventListener('click',()=>{input.value=b.dataset.days;this.refresh();});
     }
-    const plan=this.plans[Number(this.element.querySelector('[name="medicalCare"]').checked)];
-    if(plan.blocked)return;
+    this.refresh();
+  }
+  refresh(){
+    const root=this.element;
+    const days=root.querySelector('[name="days"]').valueAsNumber;
+    const care=root.querySelector('[name="medicalCare"]').checked;
+    const submit=root.querySelector('[data-action="applyRest"]');
+    const valid=Number.isSafeInteger(days)&&days>0;
+    for(const b of root.querySelectorAll('[data-days]'))b.setAttribute('aria-pressed',String(+b.dataset.days===days));
+    root.querySelector('[data-invalid]').hidden=valid;
+    root.querySelector('[data-preview]').hidden=!valid;
+    if(!valid){submit.disabled=true;return;}
+    const {health,weekly}=JSON.parse(this.original);
+    const plan=preview(health,days,care,weekly);
+    submit.disabled=plan.blocked||!!this.saving;
+    const icons=plan.rows.flatMap(row=>row.icons);
+    root.querySelectorAll('[data-wound]').forEach((el,i)=>{
+      const w=icons[i];
+      el.className=w.healed?'fa-solid fa-bandage':'fa-solid fa-droplet bh-'+w.kind;
+      el.style.setProperty('--fill',Math.round((1-w.ratio)*100)+'%');
+      const hint=[label(w.kind)+' · '+LOCATIONS[w.id],label('Original')+' '+w.damage,
+        label('Remaining')+' '+number(w.start)+' → '+number(w.end),
+        w.left===null?label('NeedsCare'):label('DaysLeft')+' '+w.left].join('\n');
+      el.title=hint;
+      el.setAttribute('aria-label',hint);
+    });
+    const set=(key,text)=>{const el=root.querySelector('[data-value="'+key+'"]');if(el)el.textContent=text;};
+    set('count',plan.healed+' / '+plan.total);
+    set('points',plan.before+' → '+plan.points);
+    set('gain',plan.before-plan.points);
+    const warning=root.querySelector('[data-check]');
+    warning.hidden=!plan.checks.length;
+    warning.textContent=label('Risk').replace('{days}',plan.elapsed).replace('{count}',plan.checks.length);
+    return plan;
+  }
+  static async applyRest(){
+    if(this.saving||!this.actor.isOwner)return;
+    const stale=()=>this.original!==this.snapshot();
+    const reload=()=>{ui.notifications.warn(label('Changed'));return this.render({force:true});};
+    if(stale())return reload();
+    const plan=this.refresh();
+    if(!plan||plan.blocked)return;
     this.saving=true;
     try{
+      const rolls=[];
+      if(plan.checks.length){
+        const proceed=await foundry.applications.api.DialogV2.confirm({window:{title:label('Luck')},
+          content:'<p>'+this.element.querySelector('[data-check]').textContent+'</p>',rejectClose:false});
+        if(!proceed)return;
+        if(stale())return reload();
+        const luck=this.actor.system.attributes.luck;
+        for(const wound of plan.checks){
+          const roll=await new Roll('1d20').evaluate();
+          const pass=roll.total<=luck;
+          rolls.push({roll,flavor:label('Luck')+' · '+LOCATIONS[wound.id]+' · '+luck+' · '+label(pass?'Passed':'Failed')});
+          wound.stable=true;
+          if(!pass){
+            plan.changes['system.health.mortal']=true;
+            plan.changes['system.health.mortalLocation']=wound.id;
+            break;
+          }
+        }
+      }
+      if(stale())return reload();
       await this.actor.update(plan.changes);
       await this.close();
+      for(const {roll,flavor} of rolls)await roll.toMessage({speaker:ChatMessage.getSpeaker({actor:this.actor}),flavor});
     }finally{this.saving=false;}
   }
 }

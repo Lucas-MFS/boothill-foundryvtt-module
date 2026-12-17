@@ -1,3 +1,4 @@
+import {fresh,retained} from './recovery.mjs';
 import {t} from './localization.mjs';
 import {damageAdjustment} from './damage-adjustment.mjs';
 import {succeeds} from './rules.mjs';
@@ -21,6 +22,7 @@ export function healthDamage(health,injury,luckDie,luck=0,animal=false) {
   const kind=points<=2?'light':'serious';
   changes[`system.health.locations.${injury.id}.${kind}`]=health.locations[injury.id][kind]+1;
   changes['system.health.points']=health.points+points;
+  if(!animal)changes['system.health.wounds']=[...retained(health),fresh(injury.id,kind,points)];
  }
  return {changes,points,severity,mortal};
 }

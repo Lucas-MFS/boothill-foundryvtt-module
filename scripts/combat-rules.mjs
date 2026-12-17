@@ -1,14 +1,16 @@
+import {penaltyLocations} from './recovery.mjs';
 import {t,localized} from './localization.mjs';
 import {WEAPON_MODELS} from './weapon-rules.mjs';
 export const LOCATIONS=localized({head:'Cabeça',leftShoulder:'Ombro esq.',rightShoulder:'Ombro dir.',leftArm:'Braço esq.',rightArm:'Braço dir.',chest:'Peito',abdomen:'Abdômen',leftLeg:'Perna esq.',rightLeg:'Perna dir.'});
 export const SHOTS=localized({aimed:{label:'Tiro Mirado',beats:6},steady:{label:'Tiro Firme',beats:3},draw:{label:'Tiro de Saque',beats:2},fan:{label:'Tiro Seguido',beats:1}});
 export const MOVEMENTS=localized({crawl:'Rastejando',still:'Parado',walk:'Andando a pé',dodge:'Esquivando',run:'Correndo',horseWalk:'Montaria: andando',trot:'Montaria: trotando',gallop:'Montaria: galopando'});
 export function movementDistances(health,mountHealth=null,mountStrength=0) {
-  const {leftLeg,rightLeg}=health.locations;
+  const locations=penaltyLocations(health);
+  const {leftLeg,rightLeg}=locations;
   const legWounds=leftLeg.light+rightLeg.light+leftLeg.serious+rightLeg.serious;
   const legSerious=leftLeg.serious+rightLeg.serious;
   const both=leftLeg.serious>0&&rightLeg.serious>0;
-  const other=Object.entries(health.locations).filter(([k])=>!['leftLeg','rightLeg'].includes(k)).reduce((n,[,v])=>n+v.serious,0);
+  const other=Object.entries(locations).filter(([k])=>!['leftLeg','rightLeg'].includes(k)).reduce((n,[,v])=>n+v.serious,0);
   const paws=mountHealth?['leftArm','rightArm','leftLeg','rightLeg'].map(id=>mountHealth.locations[id]):[];
   const pawWounds=paws.reduce((sum,p)=>sum+p.light+p.serious,0);
   const seriousPaws=paws.filter(p=>p.serious>0).length;
@@ -31,7 +33,8 @@ export function healthSummary(health,strength) {
   const wounds=Object.values(health.locations);
   const light=wounds.reduce((n,w)=>n+w.light,0),serious=wounds.reduce((n,w)=>n+w.serious,0);
   const total=health.points+health.temporary;
-  return {light,serious,total,penalty:-light-4*serious,unconscious:health.mortal||(strength>0&&total>=strength)};
+  const penalty=Object.values(penaltyLocations(health)).reduce((n,w)=>n-w.light-4*w.serious,0);
+  return {light,serious,total,penalty,unconscious:health.mortal||(strength>0&&total>=strength)};
 }
 export function shotTarget({coordination,skill,mode,weapon,secondary=false,dual=false,ambidextrous=false,woundPenalty=0,movementPenalty=0,range='short'}) {
   const category=WEAPON_MODELS[weapon.model].category;
