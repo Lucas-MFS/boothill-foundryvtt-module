@@ -1,3 +1,4 @@
+import {WeeklyRestWindow} from './weekly-rest.mjs';
 import {t,localized} from './localization.mjs';
 import {ExperienceWindow} from './experience.mjs';
 import {promptShootingModifiers} from './shooting-modifiers.mjs';
@@ -56,7 +57,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     this._experienceWindow??=new ExperienceWindow(this.actor);
     this._experienceWindow.render({force:true});
   }
-  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
+  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{weeklyRest:CharacterSheet.weeklyRest,spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
   static PARTS={main:{template:'systems/boothill/templates/character.hbs',scrollable:['.bh-body']}};
   async _onRender(context,options) {
     await super._onRender(context,options);
@@ -240,6 +241,16 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     } else await this.actor.update({'system.inventory':(this.actor.system.inventory??[]).filter(i=>i.id!==id)});
   }
   static async clearMelee() {if(this.isEditable) await this.actor.update({'flags.boothill.meleeState.effects':[],'flags.boothill.meleeState.holds':[]});}
+  static async weeklyRest(){
+    if(!this.isEditable||!this.actor.isOwner)return;
+    if(Object.keys(this._healthChanges??{}).length){
+      const changes=this._healthChanges;
+      this._healthChanges={};
+      await this.actor.update(changes);
+    }
+    this._restWindow??=new WeeklyRestWindow(this.actor);
+    await this._restWindow.render({force:true});
+  }
   static async toggleMortal() {if(this.isEditable) await this.actor.update({'system.health.mortal':!this.actor.system.health.mortal});}
   static async swapHands() {
     if(!this.isEditable) return;

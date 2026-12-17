@@ -440,3 +440,31 @@ select[data-bh-pellets-count] option {
 .boothill .bh-wild-sheet .bh-horse-attributes label {font-size:11px;color:var(--bh-muted);}
 .boothill img.bh-portrait {object-fit:cover;cursor:pointer;}
 .bh-roll-card .bh-pellet-context {margin:10px 0 0;padding:7px;border:1px solid #b5ac99;border-radius:3px;background:#e4dac6;color:#514128;font:12px/1.4 Georgia,serif;}
+
+/* Weekly rest */
+.boothill .bh-health .bh-open-rest,.boothill .bh-week button {
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:32px;
+  border:1px solid #654632;border-radius:4px;background:#654632;color:#fffaf1;
+  font:bold 13px Georgia,serif;box-shadow:none;
+}
+.boothill .bh-open-rest:hover,.boothill .bh-week button:hover {background:#493224;}
+.boothill .bh-week {padding:16px;overflow:auto;max-height:80vh;font:14px/1.4 Arial,sans-serif;color:var(--bh-ink);}
+.boothill .bh-week [hidden] {display:none;}
+.boothill .bh-care {display:flex;align-items:center;gap:8px;font-weight:bold;cursor:pointer;}
+.boothill .bh-care input {appearance:auto;accent-color:#385f42;width:16px;height:16px;margin:0;flex:none;}
+.boothill .bh-care input::before,.boothill .bh-care input::after {content:none;}
+.boothill .bh-week table {width:100%;margin:14px 0 8px;background:transparent;color:inherit;border:0;}
+.boothill .bh-week :is(th,td) {padding:7px 10px;text-align:left;border-bottom:1px solid var(--bh-rule);background:transparent;color:inherit;text-shadow:none;}
+.boothill .bh-week thead {background:#ded7c8;color:inherit;text-shadow:none;}
+.boothill .bh-week tbody tr {background:transparent;}
+.boothill .bh-week tbody th {width:40%;font-weight:normal;}
+.boothill .bh-drops,.boothill .bh-legend {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.boothill .bh-drops i {font-size:16px;width:17px;text-align:center;margin:0;}
+.boothill .bh-week .bh-light {color:#65696c;}
+.boothill .bh-week .bh-serious {color:#ac3025;}
+.boothill .bh-week .fa-bandage {color:#28703f;}
+.boothill .bh-legend {font-size:12px;gap:16px;}
+.boothill .bh-week-total {padding:10px 12px;background:#e1e5d9;margin:16px 0;border-left:3px solid #487452;}
+.boothill .bh-week-total > * {display:flex;justify-content:space-between;gap:12px;}
+.boothill .bh-week-total strong {color:#285338;margin-bottom:3px;}
+.boothill .bh-week button:disabled {opacity:.55;}
