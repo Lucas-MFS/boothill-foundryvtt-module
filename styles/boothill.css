@@ -226,7 +226,18 @@
 .boothill .bh-details-inner select {width:190px;font-size:11px;}
 .boothill .bh-details-inner > label {display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--bh-muted);font-size:11px;}
 .boothill .bh-details-inner select {border:1px solid var(--bh-rule);border-radius:2px;background:#f6f3ec;color:var(--bh-ink);height:28px;padding:3px 8px;}
-.boothill .bh-details-inner select option {background:#f6f3ec;color:#302b24;}
+/* Native popups otherwise inherit Foundry's dark scheme on light sheets. */
+.boothill select,
+select[data-bh-pellets-count] {
+  color-scheme: light;
+  background-color: #f6f3ec;
+  color: var(--bh-ink, #292923);
+}
+.boothill select option,
+select[data-bh-pellets-count] option {
+  background-color: #f6f3ec;
+  color: var(--bh-ink, #292923);
+}
 .bh-roll-card [data-bh-injury] {height:auto;min-height:30px;padding:5px;background:#f6f3ec;color:#302b24;border:1px solid #b5ac99;border-radius:2px;font:11px Arial,sans-serif;margin-top:10px;}
 .bh-choice-map {position:relative;height:350px;margin-top:10px;}
 .bh-choice-map img {position:absolute;height:330px;width:120px;object-fit:contain;left:50%;transform:translateX(-50%);border:0;opacity:.22;}
