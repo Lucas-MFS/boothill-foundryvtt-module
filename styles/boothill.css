@@ -1,3 +1,4 @@
+@import url('./dark.css');
 @import url('./character-panels.css');
 @import url('./encounter.css');
 .boothill .bh-inventory-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px;}

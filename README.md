@@ -35,3 +35,11 @@ Arraste o nome de uma arma, munição ou item básico do inventário para a cena
 - Armas e itens básicos são individuais. Armas transferidas ficam desequipadas e sem vínculo com a reserva anterior. A carga da arma é preservada.
 - A munição usa preço e peso por unidade. Pilhas combinam apenas registros com mesmo nome, tipo, calibre, preço, peso e notas.
 - A configuração inicial usa `system.money`, `system.price` e `system.quantity`. Quem já personalizou a integração deve conferir as configurações de sistema do Item Piles após a primeira ativação.
+
+## Saque e tema das fichas
+
+Em Configurações do jogo → Boot Hill, cada cliente pode escolher Padrão ou Modo escuro. A mudança é imediata e local.
+
+Com Item Piles e um mestre conectado, um ferimento mortal habilita o saque de NPCs sem dono jogador. Aproxime seu token e dê duplo clique no corpo. O mestre pode usar Shift + duplo clique para abrir a ficha. Marcar apenas como derrotado no combate não ativa o saque. O mestre pode permitir personagens de jogadores e inconscientes, ajustar proximidade, dinheiro e imagem, ou remover tokens mortos não vinculados após esvaziar o inventário.
+
+O saque transfere itens da ficha e dinheiro. Linhas de inventário manual não são documentos de item. Todos os tokens vinculados compartilham o mesmo inventário. A recuperação encerra o saque e mantém o que sobrou. As opções do mundo também se aplicam aos tokens já presentes nas cenas.

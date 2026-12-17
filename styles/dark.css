@@ -1,0 +1,67 @@
+/* The preference belongs to this client. Limit palette changes to Boot Hill windows. */
+:root.bh-dark .boothill {
+  color-scheme:dark;
+  --bh-paper:#222321;
+  --bh-ink:#f1ebdd;
+  --bh-muted:#bfb8ab;
+  --bh-rule:#615d54;
+  --bh-accent:#efb77d;
+  --bh-panel:#30312e;
+  --bh-field:#181a19;
+  --bh-selected:#50402f;
+  --bh-red:#ff9285;
+  --color-text-primary:var(--bh-ink);
+  --color-text-secondary:var(--bh-muted);
+  --color-text-emphatic:var(--bh-ink);
+  --color-text-hyperlink:var(--bh-accent);
+  --color-text-selection-bg:var(--bh-selected);
+  --color-text-selection:var(--bh-ink);
+}
+:root.bh-dark .boothill .window-content {
+  background:var(--bh-paper);
+  color:var(--bh-ink);
+}
+:root.bh-dark .boothill :is(input,select,option,optgroup,textarea) {
+  color-scheme:dark;
+  color:var(--bh-ink);
+  accent-color:var(--bh-accent);
+  --input-text-color:var(--bh-ink);
+  --input-placeholder-color:var(--bh-muted);
+  --input-background-color:var(--bh-field);
+}
+:root.bh-dark .boothill :is(select,option,optgroup,textarea,.bh-location input,.bh-horse-location input,.bh-days input),
+:root.bh-dark .boothill :is(.bh-handed,.bh-skill-row,.bh-horse-skill) input[type=checkbox] {
+  background-color:var(--bh-field);
+  border-color:var(--bh-rule);
+}
+:root.bh-dark .boothill :is(.bh-handed,.bh-skill-row,.bh-horse-skill) input[type=checkbox]:checked {
+  background:#936035;
+  border-color:var(--bh-accent);
+}
+:root.bh-dark .boothill :is(input,textarea)::placeholder {color:var(--bh-muted);opacity:.85;}
+:root.bh-dark .boothill .bh-page :is(input:not([type=checkbox]),textarea,select):focus {
+  background:var(--bh-field);outline:1px solid var(--bh-accent);outline-offset:1px;
+}
+:root.bh-dark .boothill :is(.bh-portrait,.bh-item-image,.bh-horse-location,.bh-weapon-details td,.bh-melee-details,
+  .bh-mount-state,.bh-mount-token,.bh-animal-attack-button,.bh-encounter-config th,.bh-week thead th,.bh-xp-list thead),
+:root.bh-dark .boothill :is(.bh-xp-control,.bh-xp-tabs,.bh-xp-list,.bh-weapon-details,.bh-melee-buttons,
+  .bh-add-gear,.bh-add-trick,.bh-audio-config) button,
+:root.bh-dark .boothill .bh-basic-description :is(.editor-container,.editor-menu,.ProseMirror,.editor-edit) {
+  background:var(--bh-panel);color:var(--bh-ink);
+}
+:root.bh-dark .boothill :is(.bh-body-map,.bh-horse-map) > img {filter:invert(1);}
+:root.bh-dark .boothill .bh-skill-row {border-color:var(--bh-rule);}
+:root.bh-dark .boothill :is(.bh-skill-row:not(.bh-trained),.bh-week small) {color:var(--bh-muted);}
+:root.bh-dark .boothill :is(table tbody tr:nth-child(even),.bh-work .bh-skill-row:nth-of-type(even),
+  .bh-weapons .bh-stat-row:nth-of-type(even),.bh-horse-skill:nth-of-type(even)) {background:#fff1d309;}
+:root.bh-dark .boothill .bh-page button:hover,
+:root.bh-dark .boothill :is(button[aria-selected=true],button[aria-pressed=true],.bh-skill-settings.active,.bh-warning) {
+  background:var(--bh-selected);color:var(--bh-accent);
+}
+:root.bh-dark .boothill :is(.bh-danger,.bh-week p[role=alert],.bh-mortal-toggle[aria-pressed=true],
+  .bh-mortal-toggle:hover,.bh-mortal-toggle:focus-visible,.bh-armament-table .bh-remove-gear:hover) {
+  background:#692e2966;color:var(--bh-red);
+}
+:root.bh-dark .boothill .bh-week .bh-light {color:#bdbfbe;}
+:root.bh-dark .boothill .bh-week .bh-serious {color:var(--bh-red);}
+:root.bh-dark .boothill .bh-week .fa-bandage {color:#92dba7;}

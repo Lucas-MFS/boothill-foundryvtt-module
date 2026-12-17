@@ -1,5 +1,8 @@
 # Histórico resumido
 
+## Em desenvolvimento
+- Tema escuro por cliente para todas as fichas e saque configurável de corpos pelo Item Piles.
+
 ## 0.16.2
 - Integração opcional com Item Piles para dinheiro, saques, comércio e arraste de itens pelo inventário.
 - Item básico com descrição em texto rico, preço e peso nos inventários de personagens, NPCs e cavalos.

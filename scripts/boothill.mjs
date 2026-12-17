@@ -1,3 +1,5 @@
+import {registerLoot} from './corpse-loot.mjs';
+import {registerTheme} from './sheet-theme.mjs';
 import {registerItemPiles,enablePileDrag} from './item-piles.mjs';
 import {BasicItemData,BasicItemSheet} from './basic-item.mjs';
 import {retained} from './recovery.mjs';
@@ -462,6 +464,7 @@ registerChatCards();
 registerMelee();
 Hooks.once('item-piles-ready',registerItemPiles);
 Hooks.once('init',()=>{
+  if(globalThis.game?.settings?.register){registerTheme();registerLoot();}
   CONFIG.Actor.dataModels.character=CharacterData;
   CONFIG.Actor.dataModels.npc=NpcData;
   CONFIG.Actor.dataModels.horse=HorseData;
