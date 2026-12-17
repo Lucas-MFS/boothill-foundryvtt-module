@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {inventoryItems} from '../scripts/ammunition-rules.mjs';
+
+const read=file=>fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+test('item básico tem descrição HTML, preço e peso, além do nome nativo',async()=>{
+  class Field {constructor(options){this.options=options;}}
+  class RichText extends Field {}
+  globalThis.foundry={abstract:{TypeDataModel:class{}},data:{fields:{NumberField:Field,HTMLField:RichText}},
+    applications:{api:{HandlebarsApplicationMixin:Base=>Base},sheets:{ItemSheetV2:class{async _prepareContext(){return {};}}},
+      ux:{TextEditor:{implementation:{enrichHTML:async(html,options)=>options.secrets?html:'public'}}}}};
+  const {BasicItemData,BasicItemSheet}=await import('../scripts/basic-item.mjs');
+  const fields=BasicItemData.defineSchema();
+  assert.deepEqual(Object.keys(fields).sort(),['description','price','weight']);
+  assert.ok(fields.description instanceof RichText);
+  for(const field of [fields.price,fields.weight])assert.equal(field.options.min,0);
+  assert.deepEqual(JSON.parse(read('system.json')).documentTypes.Item.basic.htmlFields,['description']);
+  const template=read('templates/basic-item.hbs');
+  for(const name of ['name','system.price','system.weight','system.description'])assert.ok(template.includes('name="'+name+'"'));
+  const sheet=new BasicItemSheet();
+  sheet.document={isOwner:false,system:{description:'<p>secret</p>',schema:{fields}},getRollData:()=>({})};
+  assert.equal((await sheet._prepareContext({})).description,'public');
+  sheet.document.isOwner=true;
+  assert.equal((await sheet._prepareContext({})).description,'<p>secret</p>');
+});
+test('roupa pesa uma unidade e não altera quantidade de munição',()=>{
+  const items=[{type:'basic',name:'Colete',system:{weight:.525,price:2.25}},
+    {type:'ammunition',system:{quantity:5,weight:.01}},{type:'weapon',system:{weight:1}}];
+  const gear=inventoryItems({items});
+  assert.deepEqual(gear.map(row=>row.quantity),[1,5,1]);
+  assert.equal(gear[0].single,true);
+  assert.equal(gear[0].weapon,false);
+  assert.equal(gear[0].documentItem,true);
+  assert.equal(Math.round(gear.reduce((sum,row)=>sum+row.quantity*row.weight,0)*1000),1575);
+});

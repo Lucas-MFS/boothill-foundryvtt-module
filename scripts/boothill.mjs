@@ -1,3 +1,4 @@
+import {BasicItemData,BasicItemSheet} from './basic-item.mjs';
 import {retained} from './recovery.mjs';
 import {RestWindow} from './weekly-rest.mjs';
 import {t,localized} from './localization.mjs';
@@ -240,7 +241,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     if(!this.isEditable) return;
     const id=button.dataset.id;
     if(button.dataset.documentItem==='true'||button.dataset.weapon==='true') {
-      if(!['weapon','ammunition'].includes(this.actor.items.get(id)?.type)) return;
+      if(!['weapon','ammunition','basic'].includes(this.actor.items.get(id)?.type)) return;
       await this.actor.deleteEmbeddedDocuments('Item',[id]);
       this._expandedWeapons?.delete(id);
     } else await this.actor.update({'system.inventory':(this.actor.system.inventory??[]).filter(i=>i.id!==id)});
@@ -464,6 +465,8 @@ Hooks.once('init',()=>{
   CONFIG.Actor.dataModels.wildAnimal=WildAnimalData;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor,'boothill',WildAnimalSheet,{types:['wildAnimal'],makeDefault:true,label:t("Boot Hill — Animal selvagem")});
   CONFIG.Item.dataModels.weapon=WeaponData;
+  CONFIG.Item.dataModels.basic=BasicItemData;
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Item,'boothill',BasicItemSheet,{types:['basic'],makeDefault:true,label:'BOOTHILL.Basic.Sheet'});
   CONFIG.Item.dataModels.ammunition=AmmunitionData;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Item,'boothill',AmmunitionSheet,{types:['ammunition'],makeDefault:true,label:t("Boot Hill — Munição")});
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor,'boothill',HorseSheet,{types:['horse'],makeDefault:true,label:t("Boot Hill — Cavalo")});

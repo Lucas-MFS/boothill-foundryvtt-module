@@ -1,0 +1,28 @@
+<section class="bh-page">
+  <header class="bh-header bh-item-header">
+    <img class="bh-item-image" src="{{item.img}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" role="button" aria-label="{{localize 'BOOTHILL.Basic.Image'}}"{{/if}}>
+    <div class="bh-identity">
+      <label class="bh-name">{{localize 'BOOTHILL.Basic.Name'}}
+        <input name="name" required value="{{item.name}}" {{#unless editable}}disabled{{/unless}}>
+      </label>
+    </div>
+  </header>
+  <div class="bh-body bh-basic-body">
+    <fieldset class="bh-weapon-fields" {{#unless editable}}disabled{{/unless}}>
+      <label>{{localize 'BOOTHILL.Commerce.Price'}}
+        <input type="number" name="system.price" min="0" step="0.01" data-step="0.01" value="{{system.price}}">
+      </label>
+      <label>{{localize 'BOOTHILL.Text.8b23c081'}}
+        <input type="number" name="system.weight" min="0" step="0.001" data-step="0.001" value="{{system.weight}}">
+      </label>
+    </fieldset>
+    <section class="bh-section bh-basic-description" aria-label="{{localize 'BOOTHILL.Basic.Description'}}">
+      <h2>{{localize 'BOOTHILL.Basic.Description'}}</h2>
+      {{#if editable}}
+        {{formInput descriptionField name="system.description" value=system.description enriched=description toggled=true}}
+      {{else}}
+        <div class="editor-content">{{{description}}}</div>
+      {{/if}}
+    </section>
+  </div>
+</section>

@@ -491,3 +491,12 @@ select[data-bh-pellets-count] option {
   background:linear-gradient(to top,currentColor var(--fill),#c9c6bb var(--fill));
   background-clip:text;-webkit-text-fill-color:transparent;
 }
+
+/* Basic item */
+.boothill .bh-basic-body {display:flex;flex:1;flex-direction:column;gap:16px;padding:12px 16px 16px;}
+.boothill .bh-basic-body .bh-weapon-fields {grid-template-columns:1fr 1fr;}
+.boothill .bh-basic-body .bh-weapon-fields input[type=number] {width:100%;text-align:left;font:14px Arial,sans-serif;}
+.boothill .bh-basic-description {display:flex;flex:1;flex-direction:column;gap:8px;min-height:150px;min-width:0;}
+.boothill .bh-basic-description prose-mirror {flex:1;min-height:0;color:var(--bh-ink);}
+.boothill .bh-basic-description .editor-content {overflow:auto;overflow-wrap:anywhere;color:var(--bh-ink);}
+.boothill .bh-basic-description .editor-edit {color:var(--bh-ink);background:var(--bh-paper);border:1px solid var(--bh-rule);}
