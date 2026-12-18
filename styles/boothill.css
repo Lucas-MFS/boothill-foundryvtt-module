@@ -118,6 +118,7 @@
 .boothill .bh-armament-table th { font-size:10px; font-weight:normal; text-align:left; padding:8px 4px; }
 .boothill .bh-armament-table td { border-bottom:1px solid var(--bh-rule); padding:6px 4px; }
 .boothill .bh-armament-table tr { background:transparent; }
+.boothill .bh-armament-caliber { color:color-mix(in srgb, var(--bh-ink) 65%, var(--bh-paper)); font-weight:normal; font-size:0.95em; }
 .boothill .bh-armament-table small { color:var(--bh-muted); font-size:10px; }
 .boothill .bh-equip-weapon[aria-pressed=true] { background:#5e392b12; color:var(--bh-accent); }
 .boothill .bh-weapon-fields { border:0; margin:0; padding:0; display:grid; gap:8px 16px; min-width:0; }
