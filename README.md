@@ -43,3 +43,11 @@ Em Configurações do jogo → Boot Hill, cada cliente pode escolher Padrão ou 
 Com Item Piles e um mestre conectado, um ferimento mortal habilita o saque de NPCs sem dono jogador. Aproxime seu token e dê duplo clique no corpo. O mestre pode usar Shift + duplo clique para abrir a ficha. Marcar apenas como derrotado no combate não ativa o saque. O mestre pode permitir personagens de jogadores e inconscientes, ajustar proximidade, dinheiro e imagem, ou remover tokens mortos não vinculados após esvaziar o inventário.
 
 O saque transfere itens da ficha e dinheiro. Linhas de inventário manual não são documentos de item. Todos os tokens vinculados compartilham o mesmo inventário. A recuperação encerra o saque e mantém o que sobrou. As opções do mundo também se aplicam aos tokens já presentes nas cenas.
+
+## Alterações não oficiais
+
+Este projeto é independente, sem aprovação ou patrocínio da Wizards of the Coast. As regras opcionais desta seção são criações da mesa.
+
+Em **Configurações do jogo → Boot Hill → Alterações não oficiais**, o mestre pode habilitar regras para o mundo inteiro. Todas começam desligadas. Restaurar padrões só tem efeito ao salvar.
+
+**Charme (Charm)** aparece nas fichas de personagens e NPCs. Clique no nome para rolar um teste. A geração usa o mesmo método de Força. Nas fichas existentes, preencha Charme individualmente para preservar os outros atributos. Ele começa em zero, fica fora da soma de criação e não tem progressão automática por XP. Desativar a opção oculta o atributo e preserva seu valor.

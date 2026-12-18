@@ -1,4 +1,5 @@
 import {registerLoot} from './corpse-loot.mjs';
+import {charmEnabled,registerUnofficial} from './unofficial.mjs';
 import {registerTheme} from './sheet-theme.mjs';
 import {registerItemPiles,enablePileDrag} from './item-piles.mjs';
 import {BasicItemData,BasicItemSheet} from './basic-item.mjs';
@@ -41,20 +42,23 @@ class CharacterData extends foundry.abstract.TypeDataModel {
     }),{initial:[]});
     const health=new SchemaField({wounds,mortal:new BooleanField({initial:false}),mortalLocation:new StringField({initial:''}),points:level(),temporary:level(),locations:new SchemaField(Object.fromEntries(Object.keys(LOCATIONS).map(id=>[id,new SchemaField({light:level(),serious:level()})])))});
     const combat=new SchemaField({stronger:new BooleanField({initial:false}),bladeReady:new BooleanField({initial:false}),movement:new StringField({initial:'still',choices:Object.keys(MOVEMENTS)}),movementRound:new NumberField({nullable:true,initial:null}),movementCombat:new StringField({initial:''}),primaryWeapon:new StringField({initial:''}),dualFire:new BooleanField({initial:true}),range:new StringField({initial:'short',choices:['close','short','long','extreme']})});
-    return {mount:new SchemaField({uuid:new StringField({initial:''}),tokenUuid:new StringField({initial:''}),mounted:new BooleanField({initial:false})}),health,combat,money:new NumberField({required:true,nullable:false,min:0,initial:0}),inventory:new ArrayField(new SchemaField({id:new StringField(),name:new StringField(),quantity:new NumberField({min:1,integer:true,initial:1}),weight:new NumberField({min:0,initial:0})}),{initial:[]}),carryCapacity:new NumberField({min:0,initial:0}),identity:new SchemaField({player:new StringField({initial:''}),age:level(),xp:level(),ambidextrous:new BooleanField({initial:false})}),attributes:new SchemaField(Object.fromEntries(Object.keys(ATTRIBUTES).map(id=>[id,level()]))),skills:new SchemaField(Object.fromEntries(SKILLS.map(s=>[s.id,level()]))),trained:new SchemaField(Object.fromEntries(SKILLS.filter(s=>s.kind==='work').map(s=>[s.id,new BooleanField({nullable:true,initial:null})])))};
+    return {mount:new SchemaField({uuid:new StringField({initial:''}),tokenUuid:new StringField({initial:''}),mounted:new BooleanField({initial:false})}),health,combat,money:new NumberField({required:true,nullable:false,min:0,initial:0}),inventory:new ArrayField(new SchemaField({id:new StringField(),name:new StringField(),quantity:new NumberField({min:1,integer:true,initial:1}),weight:new NumberField({min:0,initial:0})}),{initial:[]}),carryCapacity:new NumberField({min:0,initial:0}),identity:new SchemaField({player:new StringField({initial:''}),age:level(),xp:level(),ambidextrous:new BooleanField({initial:false})}),attributes:new SchemaField(Object.fromEntries([...Object.keys(ATTRIBUTES),'charm'].map(id=>[id,level()]))),skills:new SchemaField(Object.fromEntries(SKILLS.map(s=>[s.id,level()]))),trained:new SchemaField(Object.fromEntries(SKILLS.filter(s=>s.kind==='work').map(s=>[s.id,new BooleanField({nullable:true,initial:null})])))};
   }
 }
 class NpcData extends CharacterData {
   static defineSchema() {
     const schema=super.defineSchema(),{SchemaField,NumberField,BooleanField}=foundry.data.fields;
-    schema.attributes=new SchemaField(Object.fromEntries(Object.keys(NPC_ATTRIBUTES).map(id=>[id,new NumberField({required:true,nullable:false,integer:true,min:0,initial:0})])));
+    schema.attributes=new SchemaField(Object.fromEntries([...Object.keys(NPC_ATTRIBUTES),'charm'].map(id=>[id,new NumberField({required:true,nullable:false,integer:true,min:0,initial:0})])));
     schema.identity=new SchemaField({ambidextrous:new BooleanField({initial:false})});
     return schema;
   }
 }
 export class CharacterSheet extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
   get isNpc() {return this.actor.type==='npc';}
-  get attributeLabels() {return this.isNpc?NPC_ATTRIBUTES:ATTRIBUTES;}
+  get visibleAttributes() {
+    return charmEnabled()?{...ATTRIBUTES,charm:game.i18n.localize('BOOTHILL.Unofficial.Charm')}:ATTRIBUTES;
+  }
+  get attributeLabels() {return this.isNpc?{...NPC_ATTRIBUTES,...this.visibleAttributes}:this.visibleAttributes;}
   get title() { return `${this.isNpc?'NPC':t("Personagem")}: ${this.actor.name}`; }
   _editingSkills=false;
   _expandedWeapons=new Set();
@@ -121,7 +125,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
   async _prepareContext(options) {
     const context=await super._prepareContext(options),{attributes,skills,trained}=this.actor.system;
     const rows=SKILLS.map(s=>({...s,value:skills[s.id],trained:isWorkTrained(s.id,skills,trained)}));
-    const icons={strength:'hand-fist',coordination:'crosshairs',observation:'eye',stature:'person',luck:'clover'};
+    const icons={strength:'hand-fist',coordination:'crosshairs',observation:'eye',stature:'person',luck:'clover',charm:'champagne-glasses'};
     const work=rows.filter(s=>s.kind==='work'&&(this._editingSkills||s.trained));
     const health=healthSummary(this.actor.system.health,attributes.strength);
     const equipped=this.heldWeapons();
@@ -135,7 +139,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const totalWeight=gear.reduce((n,i)=>n+i.quantity*i.weight,0);
     const mount=await this.mountContext();
     const ranges={close:t("Próximo (até 2 m)"),short:t("Curto"),long:t("Longo"),extreme:t("Extremo")};
-    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,attributes:Object.entries(ATTRIBUTES).map(([id,label])=>({id,label,icon:icons[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
+    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:icons[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
   }
   async mountContext() {
     const link=this.actor.system.mount;
@@ -346,7 +350,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
   }
   static async generate() {
     if(!this.isEditable||(this.isNpc&&!game.user.isGM)) return;
-    if(Object.values(this.actor.system.attributes).some(n=>n>0)&&!await foundry.applications.api.DialogV2.confirm({window:{title:t("Gerar atributos")},content:`<p>${this.isNpc?t("Substituir os atributos do NPC por novas rolagens de 2d10?"):t("Substituir os cinco atributos pelo método 1?")}</p>`})) return;
+    if(Object.keys(this.attributeLabels).some(id=>this.actor.system.attributes[id]>0)&&!await foundry.applications.api.DialogV2.confirm({window:{title:t("Gerar atributos")},content:`<p>${this.isNpc?t("Substituir os atributos do NPC por novas rolagens de 2d10?"):charmEnabled()?game.i18n.localize("BOOTHILL.Unofficial.Replace"):t("Substituir os cinco atributos pelo método 1?")}</p>`})) return;
     const update={};
     for(const id of Object.keys(this.attributeLabels)) {
       const roll=await new Roll('2d10').evaluate();
@@ -464,7 +468,7 @@ registerChatCards();
 registerMelee();
 Hooks.once('item-piles-ready',registerItemPiles);
 Hooks.once('init',()=>{
-  if(globalThis.game?.settings?.register){registerTheme();registerLoot();}
+  if(globalThis.game?.settings?.register){registerTheme();registerLoot();registerUnofficial();}
   CONFIG.Actor.dataModels.character=CharacterData;
   CONFIG.Actor.dataModels.npc=NpcData;
   CONFIG.Actor.dataModels.horse=HorseData;

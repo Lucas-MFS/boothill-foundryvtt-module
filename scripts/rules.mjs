@@ -13,7 +13,9 @@ export function needsLuck(die,target) {return (target<1&&die===1)||(target>=20&&
 export function succeeds(die,target,luckDie,luck) {return needsLuck(die,target)?Number.isInteger(luckDie)&&luckDie<=luck:die<=target;}
 export function isWorkTrained(id,skills,trained={}) { return trained[id] ?? ((skills[id] || 0)>0); }
 export function creationSummary(attributes,skills,trained={}) {
-  const total=Object.values(attributes).reduce((a,b)=>a+b,0),budget=initialBudget(total);
+  // Optional Charm does not change the five-attribute creation budget.
+  const {charm,...base}=attributes;
+  const total=Object.values(base).reduce((a,b)=>a+b,0),budget=initialBudget(total);
   const weapon=SKILLS.filter(s=>s.kind==='weapon').reduce((n,s)=>n+(skills[s.id]||0),0);
   const used=weapon+SKILLS.filter(s=>s.kind==='work'&&isWorkTrained(s.id,skills,trained)).length;
   const warnings=[];
