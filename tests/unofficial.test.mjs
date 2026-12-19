@@ -12,10 +12,10 @@ test('Charme é opcional, restrito ao mestre e preserva a soma de criação',asy
   globalThis.CONFIG={Actor:{dataModels:{}},Item:{dataModels:{}}};
   globalThis.Actor=class{};
   globalThis.Item=class{};
-  let enabled=false;
+  let enabled=false,recovery=false;
   globalThis.game={user:{isGM:true},users:[],i18n:{localize:k=>k==='BOOTHILL.Unofficial.Charm'?'Charm':k},settings:{
     register:(ns,k,o)=>registered[k]=o,registerMenu:(ns,k,o)=>menus[k]=o,
-    get:(ns,k)=>k==='unofficialCharm'&&enabled,set:(ns,k,v)=>{enabled=v;registered[k].onChange(v);}
+    get:(ns,k)=>k==='recoverArrows'?recovery:k==='unofficialCharm'&&enabled,set:(ns,k,v)=>{if(k==='recoverArrows')recovery=v;else {enabled=v;registered[k].onChange(v);}}
   }};
   const {CharacterSheet}=await import('../scripts/boothill.mjs');
   hooks.init();
@@ -23,11 +23,14 @@ test('Charme é opcional, restrito ao mestre e preserva a soma de criação',asy
   assert.ok(setting.restricted&&menu.restricted);
   assert.equal(setting.scope,'world');
   assert.equal(setting.default,false);
-  const input={checked:true},form={querySelector:()=>input};
+  assert.equal(registered.recoverArrows.default,false);
+  assert.equal(registered.recoverArrows.restricted,true);
+  const input={checked:true},arrow={checked:true},form={querySelector:s=>s.includes('arrows')?arrow:input};
   const save=()=>menu.type.DEFAULT_OPTIONS.form.handler(null,form);
   game.user.isGM=false;
   await save();
   assert.equal(enabled,false);
+  assert.equal(recovery,false);
   game.user.isGM=true;
   const data={strength:10,coordination:10,observation:10,stature:5,luck:5,charm:17};
   assert.equal(creationSummary(data,{}).total,40);
@@ -37,8 +40,9 @@ test('Charme é opcional, restrito ao mestre e preserva a soma de criação',asy
     sheet.actor={type,system:{attributes:data}};
     assert.equal(CONFIG.Actor.dataModels[type].defineSchema().attributes.fields.charm.options.initial,0);
     assert.ok(!('charm' in sheet.attributeLabels));
-    input.checked=true;
+    input.checked=true;arrow.checked=true;
     await save();
+    assert.equal(recovery,true);
     assert.equal(sheet.attributeLabels.charm,'Charm');
     assert.deepEqual(Object.keys(sheet.visibleAttributes),['strength','coordination','observation','charm','stature','luck']);
     let update;
@@ -62,6 +66,7 @@ test('Charme é opcional, restrito ao mestre e preserva a soma de criação',asy
     menu.type.DEFAULT_OPTIONS.actions.reset.call({element:form});
     assert.equal(enabled,true);
     await save();
+    assert.equal(recovery,false);
     assert.ok(!('charm' in sheet.attributeLabels));
     await CharacterSheet.generate.call(sheet);
     assert.ok(!('system.attributes.charm' in update));

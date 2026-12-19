@@ -24,7 +24,7 @@ export function rapidity({coordination,weapon,woundPenalty=0,movement='still',du
   const motion=['walk','horseWalk','trot'].includes(movement)?-1:['run','gallop'].includes(movement)?-3:0;
   return {base:coordination,weapon:weapon.speed,wounds:woundPenalty,motion,dual:dual?-2:0,total:coordination+weapon.speed+woundPenalty+motion+(dual?-2:0)};
 }
-export function handsRequired(data) {const minimum=['rifle','shotgun'].includes(WEAPON_MODELS[data.model]?.category)?2:1;return Math.max(minimum,data.hands??minimum);}
+export function handsRequired(data) {const minimum=['rifle','shotgun','bow'].includes(WEAPON_MODELS[data.model]?.category)?2:1;return Math.max(minimum,data.hands??minimum);}
 export function canHold(items,candidate,id) {
   if(!candidate.equipped) return true;
   return handsRequired(candidate)+items.filter(i=>i.id!==id&&i.system.equipped).reduce((n,i)=>n+handsRequired(i.system),0)<=2;
@@ -38,12 +38,13 @@ export function healthSummary(health,strength) {
 }
 export function shotTarget({coordination,skill,mode,weapon,secondary=false,dual=false,ambidextrous=false,woundPenalty=0,movementPenalty=0,range='short'}) {
   const category=WEAPON_MODELS[weapon.model].category;
+  if(category==='bow'&&mode!=='aimed')return null;
   if(mode==='fan'&&category!=='revolver') return null;
   const base=mode==='aimed'?coordination:mode==='steady'?Math.ceil(coordination/2):mode==='draw'?Math.floor(coordination/4):Math.max(1,skill);
   const training=mode==='fan'?0:skill;
   const offhand=secondary&&!ambidextrous?-2:0;
   const twoWeapons=dual?-6:0;
-  const distance=range==='close'?(['revolver','pistol'].includes(category)?4:-2):range==='long'?-2:range==='extreme'?-5:0;
+  const distance=range==='close'?(['revolver','pistol'].includes(category)?4:category==='bow'?0:-2):range==='long'?-2:range==='extreme'?-5:0;
   const spread=weapon.model==='shotgun'?2:weapon.model==='sawedOff'?4:0;
   return {base,training,offhand,twoWeapons,distance,spread,woundPenalty,movementPenalty,total:base+training+offhand+twoWeapons+distance+spread+woundPenalty+movementPenalty};
 }

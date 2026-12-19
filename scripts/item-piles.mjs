@@ -10,7 +10,7 @@ export function itemPilesConfig(){
     ITEM_QUANTITY_ATTRIBUTE:'system.quantity',
     ITEM_PRICE_ATTRIBUTE:'system.price',
     UNSTACKABLE_ITEM_TYPES:['weapon','basic','martial'],
-    ITEM_SIMILARITIES:['name','type','system.caliber','system.price','system.weight','system.notes'],
+    ITEM_SIMILARITIES:['name','type','system.ammoKind','system.caliber','system.price','system.weight','system.notes'],
     ITEM_FILTERS:[],
     CURRENCY_DECIMAL_DIGITS:0.01,
     // The module parses currency codes as regex. A literal $ would match end-of-input.

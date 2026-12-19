@@ -1,4 +1,12 @@
 {
+  "BOOTHILL.Text.33a6ee7c": "Bow",
+  "BOOTHILL.Text.f23cfca5": "Arrows",
+  "BOOTHILL.Text.f9d1bc59": "Shoot",
+  "BOOTHILL.Text.59647d77": "No arrows available.",
+  "BOOTHILL.Text.7d2e7430": "Ammunition type",
+  "BOOTHILL.Text.4b20ffef": "Cartridges",
+  "BOOTHILL.Text.731f1fee": "Recover arrows",
+  "BOOTHILL.Text.94d21ca8": "With a target, Item Piles drops one arrow per shot, even on a miss. Without an available pile the arrow is consumed.",
   "BOOTHILL.Bravery.title": "Table 24 — NPC Bravery Modifiers",
   "BOOTHILL.Bravery.avenge": "Avenging a friend’s death",
   "BOOTHILL.Bravery.ally": "Allied with someone with Stature 12+",

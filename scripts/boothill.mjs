@@ -1,6 +1,6 @@
 import {targetDistance,firearmBand,throwScene,throwBase,throwDialog,dropThrown,penalty} from './throwing.mjs';
 import {registerLoot} from './corpse-loot.mjs';
-import {charmEnabled,registerUnofficial} from './unofficial.mjs';
+import {recoverArrows,charmEnabled,registerUnofficial} from './unofficial.mjs';
 import {registerTheme} from './sheet-theme.mjs';
 import {registerItemPiles,enablePileDrag} from './item-piles.mjs';
 import {MartialData,MartialSheet,throwBands,BasicItemData,BasicItemSheet} from './basic-item.mjs';
@@ -14,7 +14,7 @@ import {registerMovementRuler} from './movement-ruler.mjs';
 import {registerEncounters} from './encounter.mjs';
 import {attackAnimal} from './animal-attack.mjs';
 import {AmmunitionData,AmmunitionSheet} from './ammunition.mjs';
-import {reloadWithReserve,inventoryItems} from './ammunition-rules.mjs';
+import {reloadWithReserve,inventoryItems,arrows,shotsLeft,reserves} from './ammunition-rules.mjs';
 import {reportReload} from './reload-chat.mjs';
 import {playReloadSound,playWeaponSound,shotAudio} from './weapon-audio.mjs';
 import {mountActor} from './mounts.mjs';
@@ -163,12 +163,12 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const work=rows.filter(s=>s.kind==='work'&&(this._editingSkills||s.trained));
     const health=healthSummary(this.actor.system.health,attributes.strength);
     const equipped=this.heldWeapons();
-    const armament=this.actor.items.filter(i=>i.type==='weapon').map(i=>({id:i.id,name:i.name,img:i.img,system:i.system,hands:handsRequired(i.system),...weaponSummary(i.system)}));
-    const held=equipped.map((i,index)=>({...armament.find(a=>a.id===i.id),rapidity:this.rapidityFor(i).total,hand:handsRequired(i.system)===2?t("Duas mãos"):index===0?t("Mão principal"):t("Mão secundária"),shots:Object.entries(SHOTS).map(([mode,shot])=>{
+    const armament=this.actor.items.filter(i=>i.type==='weapon').map(i=>({id:i.id,name:i.name,img:i.img,system:i.system,hands:handsRequired(i.system),count:shotsLeft(this.actor,i.system),...weaponSummary(i.system)}));
+    const held=equipped.map((i,index)=>({...armament.find(a=>a.id===i.id),rapidity:this.rapidityFor(i).total,hand:handsRequired(i.system)===2?t("Duas mãos"):index===0?t("Mão principal"):t("Mão secundária"),shots:Object.entries(SHOTS).filter(([mode])=>i.system.model!=='bow'||mode==='aimed').map(([mode,shot])=>{
       const chance=this.chanceFor(i,mode);
-      return {mode,...shot,chance:chance?.total,supported:chance!==null,available:chance!==null&&!health.unconscious&&i.system.ammo>0};
+      return {mode,...shot,label:i.system.model==='bow'?t('Disparar'):shot.label,chance:chance?.total,supported:chance!==null,available:chance!==null&&!health.unconscious&&shotsLeft(this.actor,i.system)>0};
     })}));
-    for(const row of armament) {row.ammunition=this.actor.items.filter(i=>i.type==='ammunition').map(i=>({id:i.id,label:`${i.name} (${i.system.quantity})`,selected:i.id===row.system.ammunitionId}));row.expanded=this._expandedWeapons.has(row.id);row.held=held.find(h=>h.id===row.id);row.handLabel=row.held?.hand??t("Guardada");row.offhandPenalty=row.held?.hand===t("Mão secundária")&&!this.actor.system.identity.ambidextrous;row.ranges=Object.entries({close:distanceText("Próximo (até 2 m)"),short:`${t("Curto (até")} ${row.system.short} ${distanceUnit()})`,long:`${t("Longo (até")} ${row.system.long} ${distanceUnit()})`,extreme:`${t("Extremo (até")} ${row.system.extreme} ${distanceUnit()})`}).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range}));}
+    for(const row of armament) {const selectedId=row.bow?arrows(this.actor,row.system)?.id:row.system.ammunitionId;row.ammunition=reserves(this.actor,row.system).map(i=>({id:i.id,label:`${i.name} (${i.system.quantity})`,selected:i.id===selectedId}));row.expanded=this._expandedWeapons.has(row.id);row.held=held.find(h=>h.id===row.id);row.handLabel=row.held?.hand??t("Guardada");row.offhandPenalty=row.held?.hand===t("Mão secundária")&&!this.actor.system.identity.ambidextrous;row.ranges=Object.entries({close:distanceText("Próximo (até 2 m)"),short:`${t("Curto (até")} ${row.system.short} ${distanceUnit()})`,long:`${t("Longo (até")} ${row.system.long} ${distanceUnit()})`,extreme:`${t("Extremo (até")} ${row.system.extreme} ${distanceUnit()})`}).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range}));}
     const gear=[...inventoryItems(this.actor),...(this.actor.system.inventory??[])];
     const totalWeight=gear.reduce((n,i)=>n+i.quantity*i.weight,0);
     const mount=await this.mountContext();
@@ -247,7 +247,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       if(!item)continue;
       const chance=this.chanceFor(item,button.dataset.mode,distance);
       button.querySelector('strong').textContent=chance?.total??'—';
-      button.disabled=!this.isEditable||!chance||unconscious||item.system.ammo<=0;
+      button.disabled=!this.isEditable||!chance||unconscious||shotsLeft(this.actor,item.system)<=0;
     }
   }
   chanceFor(item,mode,distance=this.firearmDistance()) {
@@ -255,7 +255,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     if(range==='beyond')return null;
     const held=this.heldWeapons(),index=held.findIndex(i=>i.id===item.id),{attributes,skills,identity,combat,health}=this.actor.system;
     if(combat.movement==='dodge'||index<0||held.reduce((n,i)=>n+handsRequired(i.system),0)>2) return null;
-    const result=shotTarget({coordination:attributes.coordination,skill:skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],mode,weapon:item.system,secondary:index===1,dual:held.length===2&&combat.dualFire,ambidextrous:identity.ambidextrous,woundPenalty:healthSummary(health,attributes.strength).penalty,range,movementPenalty:['run','trot'].includes(combat.movement)?-2:combat.movement==='gallop'?-4:0});
+    const result=shotTarget({coordination:attributes.coordination,skill:skills[item.system.model==='bow'?'arquearia':weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],mode,weapon:item.system,secondary:index===1,dual:held.length===2&&combat.dualFire,ambidextrous:identity.ambidextrous,woundPenalty:healthSummary(health,attributes.strength).penalty,range,movementPenalty:['run','trot'].includes(combat.movement)?-2:combat.movement==='gallop'?-4:0});
     return result?{...result,range,effect:pendingMeleeModifier(this.actor),total:result.total+pendingMeleeModifier(this.actor)}:null;
   }
   static async toggleSkillDetails(event,button) {
@@ -347,26 +347,36 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       if(firearmBand(item.system,distance,this.actor.system.combat.range)==='beyond')return ui.notifications.warn(game.i18n.localize('BOOTHILL.Martial.Beyond'));
       const chance=this.chanceFor(item,mode,distance);
       if(!chance) return ui.notifications.warn(t("Empunhadura inválida ou tipo de tiro indisponível para esta arma."));
-      if(item.system.malfunction) return ui.notifications.warn(t("A arma precisa ser destravada ou limpa pela ficha do item."));
-      if(!item.system.ammo) return ui.notifications.warn(t("A arma está descarregada."));
+      const bow=item.system.model==='bow';
+      if(!bow&&item.system.malfunction) return ui.notifications.warn(t("A arma precisa ser destravada ou limpa pela ficha do item."));
+      if(!shotsLeft(this.actor,item.system))return ui.notifications.warn(bow?t("Sem flechas disponíveis."):t("A arma está descarregada."));
+      const shotLabel=bow?t("Disparar"):SHOTS[mode].label;
       const targetToken=targets[0]?.document??null;
-      const adjustments=await promptShootingModifiers(event,`${SHOTS[mode].label} — ${item.name}`,{actor:targetToken?.actor});
+      const adjustments=await promptShootingModifiers(event,`${shotLabel} — ${item.name}`,{actor:targetToken?.actor});
       if(!adjustments) return;
-      if(!item.system.ammo||!item.system.equipped) return;
+      if(!shotsLeft(this.actor,item.system)||!item.system.equipped||bow!==(item.system.model==='bow')) return;
       const updated=[...game.user.targets];
       if(updated.length!==targets.length||updated[0]!==targets[0])return ui.notifications.warn(t('Marque apenas um alvo.'));
       const currentDistance=this.firearmDistance();
       if(firearmBand(item.system,currentDistance,this.actor.system.combat.range)==='beyond')return ui.notifications.warn(game.i18n.localize('BOOTHILL.Martial.Beyond'));
       const current=this.chanceFor(item,mode,currentDistance);
       if(!current||healthSummary(this.actor.system.health,this.actor.system.attributes.strength).unconscious) return;
-      const ammoBefore=item.system.ammo;
+      const ammoBefore=shotsLeft(this.actor,item.system);
       const target=current.total+adjustments.total,roll=await new Roll('1d20').evaluate();
+      if(bow){
+        const stack=arrows(this.actor,item.system);
+        if(!stack?.system.quantity)return ui.notifications.warn(t("Sem flechas disponíveis."));
+        const ground=recoverArrows()&&throwScene(this.actor,targets[0]).ground;
+        if(ground){
+          try {await dropThrown(this.actor,stack,ground);}
+          catch(error){console.error(error);return ui.notifications.warn(game.i18n.localize('BOOTHILL.Martial.Failed'));}
+        }else await stack.update({'system.quantity':stack.system.quantity-1});
+      }else await item.update({'system.ammo':item.system.ammo-1,'system.reloadProgress':0});
       await consumeMeleeModifier(this.actor);
-      await item.update({'system.ammo':item.system.ammo-1,'system.reloadProgress':0});
-      if(roll.total!==20) await playWeaponSound(item.system);
-      await postCheck(this.actor,{title:`${item.name} · ${SHOTS[mode].label}`,target,roll,
+      if(bow||roll.total!==20) await playWeaponSound(item.system);
+      await postCheck(this.actor,{title:`${item.name} · ${shotLabel}`,target,roll,
         modifiers:[[t("Perícia"),current.training],[t("Duas armas"),current.twoWeapons],[t("Mão inábil"),current.offhand],[t("Ferimentos"),current.woundPenalty],[t("Alcance"),current.distance],[t("Dispersão"),current.spread],[t("Movimento"),current.movementPenalty],[t("Efeito de briga"),current.effect],...adjustments.entries],
-        shot:{targetTokenUuid:targetToken?.uuid??null,img:item.img,weaponName:item.name,audio:shotAudio(item.system),weaponUuid:item.uuid,actorUuid:this.actor.uuid,ammoBefore,model:item.system.model,mode,range:current.range,skill:this.actor.system.skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],wound:item.system.wound},note:''});
+        shot:{targetTokenUuid:targetToken?.uuid??null,img:item.img,weaponName:item.name,audio:shotAudio(item.system),weaponUuid:item.uuid,actorUuid:this.actor.uuid,ammoBefore,model:item.system.model,mode,range:current.range,skill:this.actor.system.skills[item.system.model==='bow'?'arquearia':weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],wound:item.system.wound},note:''});
     } finally {this._firing=false;}
   }
   rapidityFor(item) {
@@ -422,6 +432,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     try {
       const item=this.actor.items.get(button.dataset.id);
       if(item?.type!=='weapon') return;
+      if(item.system.model==='bow')return;
       const pending=this._ammoChanges?.[item.id];
       if(pending!==undefined) delete this._ammoChanges[item.id];
       const previous={ammo:pending??item.system.ammo,reloadProgress:pending===undefined?item.system.reloadProgress:0};

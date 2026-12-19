@@ -40,7 +40,7 @@ export class WeaponSheet extends foundry.applications.api.HandlebarsApplicationM
   async _prepareContext(options) {
     return {...await super._prepareContext(options),unit:distanceUnit(),item:this.document,system:this.document.system,editable:this.isEditable,
       models:Object.entries(WEAPON_MODELS).map(([id,m])=>({id,label:m.label,selected:id===this.document.system.model})),
-      grips:[{id:1,label:t("Uma mão"),selected:handsRequired(this.document.system)===1},{id:2,label:t("Duas mãos"),selected:handsRequired(this.document.system)===2}].filter(g=>!['rifle','shotgun'].includes(WEAPON_MODELS[this.document.system.model].category)||g.id===2),
+      grips:[{id:1,label:t("Uma mão"),selected:handsRequired(this.document.system)===1},{id:2,label:t("Duas mãos"),selected:handsRequired(this.document.system)===2}].filter(g=>!['rifle','shotgun','bow'].includes(WEAPON_MODELS[this.document.system.model].category)||g.id===2),
       ...weaponSummary(this.document.system)};
   }
   _processFormData(event,form,formData) {
@@ -48,13 +48,17 @@ export class WeaponSheet extends foundry.applications.api.HandlebarsApplicationM
     if(data.system.model!==this.document.system.model) {
       const {label,category,...defaults}=WEAPON_MODELS[data.system.model];
       Object.assign(data.system,defaults,{reloadProgress:0});
+      if(data.system.model==='bow'||this.document.system.model==='bow'){
+        Object.assign(data.system,{ammo:0,ammunitionId:'',malfunction:'',jamProgress:0,caliber:'',shotSound:'',reloadSound:''});
+      }
     }
+    if(data.system.model==='bow')return data;
     data.system.ammo=Math.min(Number(data.system.ammo),Number(data.system.capacity));
     if(Number(data.system.turnsPerLoad)!==this.document.system.turnsPerLoad||Number(data.system.roundsPerLoad)!==this.document.system.roundsPerLoad) data.system.reloadProgress=0;
     return data;
   }
   static async reload() {
-    if(!this.isEditable||this._reloading) return;
+    if(this.document.system.model==='bow'||!this.isEditable||this._reloading) return;
     this._reloading=true;
     try {
       await this.submit();

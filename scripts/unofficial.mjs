@@ -1,3 +1,4 @@
+export function recoverArrows(){return globalThis.game?.settings?.get?.('boothill','recoverArrows')===true;}
 const key='unofficialCharm';
 export function charmEnabled(){
   return globalThis.game?.settings?.get?.('boothill',key)===true;
@@ -15,22 +16,27 @@ class UnofficialConfig extends foundry.applications.api.HandlebarsApplicationMix
     footer:{template:'templates/generic/form-footer.hbs'}
   };
   async _prepareContext(){
-    return {charm:charmEnabled(),buttons:[
+    return {arrows:recoverArrows(),charm:charmEnabled(),buttons:[
       {type:'button',action:'reset',label:'BOOTHILL.Unofficial.Reset',icon:'fa-solid fa-rotate-left'},
       {type:'submit',label:'BOOTHILL.Unofficial.Save',icon:'fa-solid fa-floppy-disk'}
     ]};
   }
   static restoreDefaults(){
+    const arrows=this.element.querySelector('input[name="arrows"]');
+    if(arrows)arrows.checked=false;
     this.element.querySelector('input[name="charm"]').checked=false;
   }
   static async save(event,form){
     if(!game.user.isGM)return;
+    const arrows=form.querySelector('input[name="arrows"]');
+    if(arrows&&arrows.checked!==recoverArrows())await game.settings.set('boothill','recoverArrows',arrows.checked);
     const enabled=form.querySelector('input[name="charm"]').checked;
     if(enabled!==charmEnabled())await game.settings.set('boothill',key,enabled);
   }
 }
 
 export function registerUnofficial(){
+  game.settings.register('boothill','recoverArrows',{scope:'world',config:false,restricted:true,type:Boolean,default:false,name:'BOOTHILL.Text.731f1fee'});
   game.settings.register('boothill',key,{
     scope:'world',config:false,restricted:true,type:Boolean,default:false,
     name:'BOOTHILL.Unofficial.Charm',

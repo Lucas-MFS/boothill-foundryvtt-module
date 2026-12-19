@@ -6,9 +6,10 @@
   <div class="bh-body bh-compact-weapon">
     <fieldset class="bh-weapon-fields bh-weapon-model" {{#unless editable}}disabled{{/unless}}>
       <label>{{localize 'BOOTHILL.Text.dcd228f'}}<select name="system.model" title="{{localize 'BOOTHILL.Text.c33109cc'}}">{{#each models}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-      <label>{{localize 'BOOTHILL.Text.8b23c081'}}<input type="number" min="0" step="0.01" name="system.weight" value="{{system.weight}}"></label><label>{{localize 'BOOTHILL.Text.3305c389'}}<input name="system.caliber" value="{{system.caliber}}" placeholder="{{localize 'BOOTHILL.Text.bb048c19'}}"></label>
+      <label>{{localize 'BOOTHILL.Text.8b23c081'}}<input type="number" min="0" step="0.01" name="system.weight" value="{{system.weight}}"></label>{{#unless bow}}<label>{{localize 'BOOTHILL.Text.3305c389'}}<input name="system.caliber" value="{{system.caliber}}" placeholder="{{localize 'BOOTHILL.Text.bb048c19'}}"></label>{{/unless}}
       <label>{{localize 'BOOTHILL.Commerce.Price'}}<input type="number" name="system.price" value="{{system.price}}" min="0" step="0.01" data-step="0.01"></label><label>{{localize 'BOOTHILL.Text.1e519b03'}}<select name="system.hands">{{#each grips}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     </fieldset>
+    {{#unless bow}}
     <section class="bh-section bh-weapon-section"><h2>{{localize 'BOOTHILL.Text.eae3cc8a'}}</h2>
       <fieldset class="bh-weapon-fields bh-weapon-numbers" {{#unless editable}}disabled{{/unless}}>
         <label>{{localize 'BOOTHILL.Text.a77f2b4e'}}<input type="number" name="system.capacity" aria-label="{{localize 'BOOTHILL.Text.355c83a5'}}" value="{{system.capacity}}" min="1" step="1"></label>
@@ -19,13 +20,14 @@
       <div class="bh-reload-summary" title="{{localize 'BOOTHILL.Text.49ed9ad5'}}"><strong>{{localize 'BOOTHILL.Text.db282e95'}} {{fullTurns}} {{localize 'BOOTHILL.Text.e3502d1'}}</strong><span>{{localize 'BOOTHILL.Text.b58440af'}} {{remainingTurns}} {{localize 'BOOTHILL.Text.12ddd499'}} {{system.reloadProgress}}/{{system.turnsPerLoad}}</span></div>
       <div class="bh-weapon-actions"><button type="button" data-action="reload" {{#unless editable}}disabled{{/unless}}><i class="fas fa-rotate" aria-hidden="true"></i> {{localize 'BOOTHILL.Text.62f38414'}}</button><button type="button" data-action="spend" {{#unless editable}}disabled{{/unless}}>{{localize 'BOOTHILL.Text.6624f76a'}}</button><span>{{localize 'BOOTHILL.Text.7bbd05d4'}}</span></div>
     </section>
+    {{/unless}}
     <section class="bh-section bh-weapon-section"><h2>{{localize 'BOOTHILL.Text.8d44f39e'}}</h2>
       <fieldset class="bh-weapon-fields bh-ranges" {{#unless editable}}disabled{{/unless}}>
         <label>{{localize "BOOTHILL.Martial.short"}} ({{unit}})<input type="number" name="system.short" value="{{system.short}}" min="0" step="1"></label><label>{{localize "BOOTHILL.Martial.long"}} ({{unit}})<input type="number" name="system.long" value="{{system.long}}" min="0" step="1"></label><label>{{localize "BOOTHILL.Martial.extreme"}} ({{unit}})<input type="number" name="system.extreme" value="{{system.extreme}}" min="0" step="1"></label>
         <label>{{localize 'BOOTHILL.Text.fc5a17fa'}}<input type="number" name="system.speed" value="{{system.speed}}" min="-2" max="2" step="1"></label><label>{{localize 'BOOTHILL.Text.5f1106d2'}}<input type="number" name="system.wound" value="{{system.wound}}" min="-10" step="1"></label>
       </fieldset>
     </section>
-    {{#if system.malfunction}}<p class="bh-note">{{localize 'BOOTHILL.Text.e05d21d3'}} {{#if system.jamProgress}}{{system.jamProgress}} {{localize 'BOOTHILL.Text.16583efa'}}{{/if}} <button type="button" data-action="clearDefect" {{#unless editable}}disabled{{/unless}}>{{localize 'BOOTHILL.Text.c34f2331'}}</button></p>{{/if}}
+    {{#unless bow}}    {{#if system.malfunction}}<p class="bh-note">{{localize 'BOOTHILL.Text.e05d21d3'}} {{#if system.jamProgress}}{{system.jamProgress}} {{localize 'BOOTHILL.Text.16583efa'}}{{/if}} <button type="button" data-action="clearDefect" {{#unless editable}}disabled{{/unless}}>{{localize 'BOOTHILL.Text.c34f2331'}}</button></p>{{/if}}{{/unless}}
     <details class="bh-weapon-notes"><summary>{{localize 'BOOTHILL.Text.b610a7fb'}}</summary><textarea aria-label="{{localize 'BOOTHILL.Text.b610a7fb'}}" name="system.notes" rows="2" {{#unless editable}}disabled{{/unless}}>{{system.notes}}</textarea></details>
   </div>
 </section>

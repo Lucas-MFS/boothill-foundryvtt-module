@@ -1,4 +1,12 @@
 {
+  "BOOTHILL.Text.33a6ee7c": "Arco",
+  "BOOTHILL.Text.f23cfca5": "Flechas",
+  "BOOTHILL.Text.f9d1bc59": "Disparar",
+  "BOOTHILL.Text.59647d77": "Sem flechas disponíveis.",
+  "BOOTHILL.Text.7d2e7430": "Tipo de munição",
+  "BOOTHILL.Text.4b20ffef": "Cartuchos",
+  "BOOTHILL.Text.731f1fee": "Recuperar flechas",
+  "BOOTHILL.Text.94d21ca8": "Com um alvo marcado, o Item Piles coloca uma flecha no chão a cada disparo, mesmo em caso de erro. Sem uma pilha disponível, a flecha é consumida.",
   "BOOTHILL.Bravery.title": "Tabela 24 — Modificadores de Bravura de PNJs",
   "BOOTHILL.Bravery.avenge": "Vingar a morte de um amigo",
   "BOOTHILL.Bravery.ally": "Do mesmo lado de alguém com Estatura 12+",
