@@ -117,3 +117,28 @@ test('animal selvagem possui saúde de quadrúpede e modificadores próprios',as
  assert.equal(WildAnimalSheet.DEFAULT_OPTIONS.actions.attackAnimal instanceof Function,true);
  assert.equal(WildAnimalSheet.PARTS.main.template,'systems/boothill/templates/wild-animal.hbs');
 });
+test('arma marcial usa rapidez, arremesso e ferimento no chat sem gastar o item',async()=>{
+ const {CharacterSheet}=await import('../scripts/boothill.mjs');
+ const {attackMelee}=await import('../scripts/melee-actions.mjs');
+ const sheet=new CharacterSheet(),item={id:'a',type:'martial',name:'Lança',img:'test.webp',system:{speed:2,wound:3,short:4,medium:8,long:12}};
+ sheet.isEditable=true;
+ sheet.submit=async()=>{};
+ sheet.actor={uuid:'Actor.one',type:'character',getFlag:()=>undefined,items:[item],system:{attributes:{strength:12,coordination:10,luck:4},skills:{arremesso:12,'faca-espada':5},trained:{arremesso:true},identity:{},combat:{movement:'still'},health:{points:0,temporary:0,locations:Object.fromEntries(['head','leftShoulder','rightShoulder','leftArm','rightArm','chest','abdomen','leftLeg','rightLeg'].map(id=>[id,{light:0,serious:0}]))}}};
+ sheet.actor.items.get=()=>item;
+ const defender={...sheet.actor,uuid:'Actor.two'};
+ game.user.targets=[{document:{uuid:'Token.two',actor:defender}}];
+ game.i18n={localize:key=>key};
+ const checks=[];
+ globalThis.ChatMessage={getSpeaker:()=>({}),create:m=>checks.push(m.flags.boothill.check)};
+ globalThis.Roll=class {async evaluate(){return {total:12}}};
+ foundry.applications.api.DialogV2.prompt=async()=>({band:'medium',modifier:-2});
+ assert.equal(sheet.rapidityFor(item).total,12);
+ await CharacterSheet.throwMartial.call(sheet,{}, {dataset:{id:'a'}});
+ assert.equal(checks[0].target,10);
+ assert.equal(checks[0].shot.wound,3);
+ assert.equal(checks[0].shot.range,'medium');
+ await attackMelee.call(sheet,{}, {dataset:{mode:'knife',id:'a'}});
+ assert.equal(checks[1].bladeHit,true);
+ assert.match(checks[1].title,/Lança/);
+ assert.equal(sheet.actor.items.length,1);
+});

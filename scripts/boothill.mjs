@@ -2,7 +2,7 @@ import {registerLoot} from './corpse-loot.mjs';
 import {charmEnabled,registerUnofficial} from './unofficial.mjs';
 import {registerTheme} from './sheet-theme.mjs';
 import {registerItemPiles,enablePileDrag} from './item-piles.mjs';
-import {BasicItemData,BasicItemSheet} from './basic-item.mjs';
+import {MartialData,MartialSheet,throwBands,BasicItemData,BasicItemSheet} from './basic-item.mjs';
 import {retained} from './recovery.mjs';
 import {RestWindow} from './weekly-rest.mjs';
 import {t,localized} from './localization.mjs';
@@ -100,7 +100,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     this._experienceWindow??=new ExperienceWindow(this.actor);
     this._experienceWindow.render({force:true});
   }
-  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{weeklyRest:CharacterSheet.weeklyRest,spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
+  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{weeklyRest:CharacterSheet.weeklyRest,spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,throwMartial:CharacterSheet.throwMartial,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
   static PARTS={main:{template:'systems/boothill/templates/character.hbs',scrollable:['.bh-body']}};
   async _onRender(context,options) {
     await super._onRender(context,options);
@@ -169,7 +169,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const totalWeight=gear.reduce((n,i)=>n+i.quantity*i.weight,0);
     const mount=await this.mountContext();
     const ranges={close:t("Próximo (até 2 m)"),short:t("Curto"),long:t("Longo"),extreme:t("Extremo")};
-    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],icon:ATTRIBUTE_ICONS[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
+    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],icon:ATTRIBUTE_ICONS[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,martialItems:this.actor.items.filter(i=>i.type==='martial').map(i=>({id:i.id,img:i.img,name:i.name,system:i.system,rapidity:this.rapidityFor(i).total})),hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
   }
   async mountContext() {
     const link=this.actor.system.mount;
@@ -279,7 +279,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     if(!this.isEditable) return;
     const id=button.dataset.id;
     if(button.dataset.documentItem==='true'||button.dataset.weapon==='true') {
-      if(!['weapon','ammunition','basic'].includes(this.actor.items.get(id)?.type)) return;
+      if(!['weapon','ammunition','basic','martial'].includes(this.actor.items.get(id)?.type)) return;
       await this.actor.deleteEmbeddedDocuments('Item',[id]);
       this._expandedWeapons?.delete(id);
     } else await this.actor.update({'system.inventory':(this.actor.system.inventory??[]).filter(i=>i.id!==id)});
@@ -334,13 +334,47 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
   }
   rapidityFor(item) {
     const {attributes,health,combat}=this.actor.system;
-    return rapidity({coordination:attributes.coordination,weapon:item.system,woundPenalty:healthSummary(health,attributes.strength).penalty,movement:combat.movement,dual:this.heldWeapons().length===2&&combat.dualFire});
+    return rapidity({coordination:attributes.coordination,weapon:item.system,woundPenalty:healthSummary(health,attributes.strength).penalty,movement:combat.movement,dual:item.type!=='martial'&&this.heldWeapons().length===2&&combat.dualFire});
+  }
+  static async throwMartial(event,button) {
+    if(!this.isEditable||this._meleeRolling) return;
+    this._meleeRolling=true;
+    try {
+      await this.submit();
+      const actor=this.actor,item=actor.items.get(button.dataset.id);
+      if(item?.type!=='martial') return;
+      const {skills,trained,attributes,health}=actor.system;
+      const label=k=>game.i18n.localize('BOOTHILL.Martial.'+k);
+      if(healthSummary(health,attributes.strength).unconscious) return ui.notifications.warn(t("O personagem está incapacitado."));
+      if(!isWorkTrained('arremesso',skills,trained)) return ui.notifications.warn(t("Perícia não treinada."));
+      const {allowedHands}=await import('./melee-rules.mjs');
+      const held=this.heldWeapons();
+      if(!allowedHands(actor).some(side=>side==='right'?!held.length:held.reduce((n,i)=>n+handsRequired(i.system),0)<2)) return ui.notifications.warn(label('Free'));
+      const bands=throwBands(item.system);
+      if(!bands.length) return ui.notifications.warn(label('Missing'));
+      const options=bands.map(k=>'<option value="'+k+'">'+label(k)+' ('+item.system[k]+')</option>').join('');
+      const choice=await foundry.applications.api.DialogV2.prompt({
+        window:{title:label('Throw')+' · '+item.name},rejectClose:false,
+        content:'<div class="form-group"><label>'+label('Ranges')+'</label><select name="band">'+options+'</select></div><div class="form-group"><label>'+t("Modificador")+'</label><input type="number" name="modifier" step="1" value="0"></div><p class="hint">'+label('Hint')+'</p>',
+        ok:{label:label('Throw'),callback:(e,b,d)=>({band:d.element.querySelector('[name=band]').value,modifier:Number(d.element.querySelector('[name=modifier]').value)})}
+      });
+      if(!choice||!bands.includes(choice.band)||!Number.isInteger(choice.modifier)) return;
+      const effect=pendingMeleeModifier(actor);
+      const roll=await new Roll('1d20').evaluate();
+      const check={title:item.name+' · '+label('Throw')+' · '+label(choice.band),die:roll.total,
+        target:skills.arremesso+choice.modifier+effect,luck:attributes.luck,defectCleared:true,
+        modifiers:[[t("Juiz"),choice.modifier],[t("Efeito de briga"),effect]],
+        shot:{weaponName:item.name,img:item.img,mode:'aimed',range:choice.band,skill:skills.arremesso,wound:item.system.wound}};
+      const {rollCard}=await import('./chat.mjs');
+      await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),style:CONST.CHAT_MESSAGE_STYLES.ROLL,rolls:[roll],content:rollCard(check),flags:{boothill:{check}}});
+      await consumeMeleeModifier(actor);
+    } finally {this._meleeRolling=false;}
   }
   static async reportRapidity(event,button) {
     if(!this.isEditable) return;
     await this.submit();
     const item=this.actor.items.get(button.dataset.id);
-    if(item?.type!=='weapon') return;
+    if(!['weapon','martial'].includes(item?.type)) return;
     const modifier=event.shiftKey?await foundry.applications.api.DialogV2.prompt({window:{title:t("Rapidez — modificadores")},content:`<div class="form-group"><label><input type="radio" name="surprise" value="-2"> ${t("Surpreso (−2)")}</label></div><div class="form-group"><label><input type="radio" name="surprise" value="-4"> ${t("Completamente surpreso (−4)")}</label></div>`,ok:{label:t("Confirmar"),callback:(e,b,d)=>Number(d.element.querySelector('[name="surprise"]:checked')?.value??0)},rejectClose:false}):0;
     if(!Number.isInteger(modifier)) return;
     const r=this.rapidityFor(item);
@@ -367,9 +401,10 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const item=this.actor.items.get(button.dataset.id);
     if(item?.type==='weapon') await item.update({'system.equipped':!item.system.equipped});
   }
-  static async createWeapon() {
+  static async createWeapon(event,button) {
     if(!this.isEditable) return;
-    const [item]=await this.actor.createEmbeddedDocuments('Item',[{name:t("Nova arma"),type:'weapon',img:'icons/svg/sword.svg'}]);
+    const martial=button?.dataset.type==='martial';
+    const [item]=await this.actor.createEmbeddedDocuments('Item',[{name:martial?game.i18n.localize('TYPES.Item.martial'):t("Nova arma"),type:martial?'martial':'weapon',img:'icons/svg/sword.svg'}]);
     item.sheet.render({force:true});
   }
   static async toggleSkills() {
@@ -508,6 +543,8 @@ Hooks.once('init',()=>{
   CONFIG.Actor.dataModels.wildAnimal=WildAnimalData;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor,'boothill',WildAnimalSheet,{types:['wildAnimal'],makeDefault:true,label:t("Boot Hill — Animal selvagem")});
   CONFIG.Item.dataModels.weapon=WeaponData;
+  CONFIG.Item.dataModels.martial=MartialData;
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Item,'boothill',MartialSheet,{types:['martial'],makeDefault:true,label:'BOOTHILL.Martial.Name'});
   CONFIG.Item.dataModels.basic=BasicItemData;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Item,'boothill',BasicItemSheet,{types:['basic'],makeDefault:true,label:'BOOTHILL.Basic.Sheet'});
   CONFIG.Item.dataModels.ammunition=AmmunitionData;

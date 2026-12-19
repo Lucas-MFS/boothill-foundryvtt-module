@@ -29,5 +29,5 @@ export async function reloadWithReserve(item,previous) {
  } finally {reloading.delete(actor.uuid);}
 }
 export function inventoryItems(actor) {
- return actor.items.filter(i=>['weapon','ammunition','basic'].includes(i.type)).map(i=>({id:i.id,name:i.name,img:i.img,documentItem:true,weapon:i.type==='weapon',single:i.type!=='ammunition',quantity:i.type==='ammunition'?i.system.quantity:1,weight:i.system.weight??0}));
+ return actor.items.filter(i=>['weapon','ammunition','basic','martial'].includes(i.type)).map(i=>({id:i.id,name:i.name,img:i.img,documentItem:true,weapon:i.type==='weapon',single:i.type!=='ammunition',quantity:i.type==='ammunition'?i.system.quantity:1,weight:i.system.weight??0}));
 }

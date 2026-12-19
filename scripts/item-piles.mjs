@@ -9,7 +9,7 @@ export function itemPilesConfig(){
     ITEM_CLASS_WEAPON_TYPE:'weapon',
     ITEM_QUANTITY_ATTRIBUTE:'system.quantity',
     ITEM_PRICE_ATTRIBUTE:'system.price',
-    UNSTACKABLE_ITEM_TYPES:['weapon','basic'],
+    UNSTACKABLE_ITEM_TYPES:['weapon','basic','martial'],
     ITEM_SIMILARITIES:['name','type','system.caliber','system.price','system.weight','system.notes'],
     ITEM_FILTERS:[],
     CURRENCY_DECIMAL_DIGITS:0.01,

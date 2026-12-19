@@ -16,7 +16,7 @@ test('integração opcional registra os tipos do manifesto e os campos reais',()
   assert.equal(config.CURRENCY_DECIMAL_DIGITS,0.01);
   assert.equal(config.ITEM_PRICE_ATTRIBUTE,'system.price');
   assert.equal(config.ITEM_QUANTITY_ATTRIBUTE,'system.quantity');
-  assert.deepEqual(config.UNSTACKABLE_ITEM_TYPES,['weapon','basic']);
+  assert.deepEqual(config.UNSTACKABLE_ITEM_TYPES,['weapon','basic','martial']);
   assert.ok(config.ITEM_SIMILARITIES.includes('system.caliber'));
   assert.ok(config.ITEM_SIMILARITIES.includes('system.price'));
 });

@@ -34,3 +34,14 @@ test('roupa pesa uma unidade e não altera quantidade de munição',()=>{
   assert.equal(gear[0].documentItem,true);
   assert.equal(Math.round(gear.reduce((sum,row)=>sum+row.quantity*row.weight,0)*1000),1575);
 });
+
+test('arma marcial respeita faixas opcionais e peso unitário',async()=>{
+ const {MartialData,throwBands}=await import('../scripts/basic-item.mjs');
+ const schema=MartialData.defineSchema();
+ for(const key of ['speed','price','wound','short','medium','long'])assert.ok(schema[key]);
+ assert.deepEqual(throwBands({short:2,medium:4,long:8}),['short','medium','long']);
+ assert.deepEqual(throwBands({short:3,medium:2,long:8}),[]);
+ assert.deepEqual(throwBands({short:3,medium:0,long:0}),['short']);
+ assert.deepEqual(throwBands({}),[]);
+ assert.equal(inventoryItems({items:[{type:'martial',system:{weight:2}}]})[0].weight,2);
+});

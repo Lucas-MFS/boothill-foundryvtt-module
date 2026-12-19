@@ -11,5 +11,5 @@
     {"lang":"pt-BR","name":"Português (Brasil)","path":"lang/pt-BR.json"},
     {"lang":"en","name":"English","path":"lang/en.json"}
   ],
-  "documentTypes": { "Actor": { "character": {}, "npc": {}, "horse": {}, "wildAnimal": {} }, "Item": { "weapon": {}, "ammunition": {}, "basic": { "htmlFields": ["description"] } } }
+  "documentTypes": { "Actor": { "character": {}, "npc": {}, "horse": {}, "wildAnimal": {} }, "Item": { "weapon": {}, "ammunition": {}, "martial": { "htmlFields": ["description"] }, "basic": { "htmlFields": ["description"] } } }
 }
