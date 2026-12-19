@@ -8,7 +8,7 @@ test('item básico tem descrição HTML, preço e peso, além do nome nativo',as
   class Field {constructor(options){this.options=options;}}
   class RichText extends Field {}
   globalThis.foundry={abstract:{TypeDataModel:class{}},data:{fields:{NumberField:Field,HTMLField:RichText}},
-    applications:{api:{HandlebarsApplicationMixin:Base=>Base},sheets:{ItemSheetV2:class{async _prepareContext(){return {};}}},
+    applications:{api:{HandlebarsApplicationMixin:Base=>Base},sheets:{ItemSheetV2:class{_processFormData(e,f,data){return data;}async _prepareContext(){return {};}}},
       ux:{TextEditor:{implementation:{enrichHTML:async(html,options)=>options.secrets?html:'public'}}}}};
   const {BasicItemData,BasicItemSheet}=await import('../scripts/basic-item.mjs');
   const fields=BasicItemData.defineSchema();
@@ -44,4 +44,21 @@ test('arma marcial respeita faixas opcionais e peso unitário',async()=>{
  assert.deepEqual(throwBands({short:3,medium:0,long:0}),['short']);
  assert.deepEqual(throwBands({}),[]);
  assert.equal(inventoryItems({items:[{type:'martial',system:{weight:2}}]})[0].weight,2);
+});
+
+test('observações marciais preservam HTML antigo até o texto ser editado',async()=>{
+ const {MartialSheet}=await import('../scripts/basic-item.mjs');
+ const sheet=new MartialSheet();
+ const form={querySelector:()=>({defaultValue:'Antigo'})};
+ const save=description=>sheet._processFormData(null,form,{system:{description,price:5}}).system;
+ assert.deepEqual(save('Antigo'),{price:5});
+ foundry.utils={escapeHTML:text=>text.replaceAll('<','&lt;').replaceAll('>','&gt;')};
+ assert.equal(save('A\n<B>').description,'A<br>&lt;B&gt;');
+ assert.equal(save('').description,'');
+ const html=read('templates/basic-item.hbs');
+ assert.match(html,/<textarea name="system.description" rows="2"/);
+ for(const lang of ['pt-BR','en']){
+   const dict=JSON.parse(read('lang/'+lang+'.json'));
+   for(const [,key] of html.matchAll(/localize ['"]([^'"]+)['"]/g))assert.ok(dict[key],key);
+ }
 });

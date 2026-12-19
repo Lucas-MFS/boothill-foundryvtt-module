@@ -35,9 +35,34 @@ export class MartialData extends BasicItemData {
     return {...super.defineSchema(),speed:number(-10),wound:number(-10),throwWound:new foundry.data.fields.NumberField({required:true,nullable:false,integer:true,initial:-1,min:-10}),short:number(0),medium:number(0),long:number(0)};
   }
 }
+function plainNotes(html){
+  const template=document.createElement('template');
+  template.innerHTML=html;
+  const root=template.content;
+  for(const br of root.querySelectorAll('br'))br.replaceWith('\n');
+  for(const block of root.querySelectorAll('p,li,div,h1,h2,h3,h4,h5,h6'))block.append('\n');
+  return root.textContent.replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+}
+
 export class MartialSheet extends BasicItemSheet {
-  static DEFAULT_OPTIONS={...BasicItemSheet.DEFAULT_OPTIONS,position:{width:510,height:610}};
+  static DEFAULT_OPTIONS={...BasicItemSheet.DEFAULT_OPTIONS,position:{width:410,height:356}};
   static PARTS=BasicItemSheet.PARTS;
+  async _prepareContext(options){
+    const context=await super._prepareContext(options);
+    context.notes=plainNotes(this.isEditable?this.document.system.description:context.description);
+    return context;
+  }
+  _processFormData(event,form,formData){
+    const data=super._processFormData(event,form,formData);
+    const notes=data.system?.description;
+    if(typeof notes==='string'){
+      const text=notes.replace(/\r\n?/g,'\n');
+      // Preserve rich text on legacy weapons when only numeric fields change.
+      if(text===form.querySelector('textarea[name="system.description"]')?.defaultValue)delete data.system.description;
+      else data.system.description=foundry.utils.escapeHTML(text).replaceAll('\n','<br>');
+    }
+    return data;
+  }
 }
 export function throwBands(system){
   const bands=['short','medium','long'].filter(key=>system[key]>0);

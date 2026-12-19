@@ -509,7 +509,18 @@ select[data-bh-pellets-count] option {
 .boothill .bh-character-grid .bh-with-charm .bh-attribute .bh-roll-name { flex-direction:column; gap:4px; line-height:1.2; }
 .boothill .bh-character-grid .bh-with-charm .bh-attribute { min-width:0; padding-inline:1px; }
 
-.boothill .bh-basic-body .bh-martial-ranges {grid-template-columns:repeat(3,1fr);}
+.boothill .bh-martial-page .bh-item-header {padding:10px 14px;gap:10px;}
+.boothill .bh-martial-page .bh-item-image {flex-basis:52px;width:52px;height:52px;}
+.boothill .bh-martial-page .bh-basic-body {padding:10px 14px;gap:10px;}
+.boothill .bh-martial-page .bh-weapon-fields {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none;}
+.boothill .bh-martial-page .bh-martial-wounds {grid-template-columns:repeat(2,minmax(0,1fr));}
+.boothill .bh-martial-page .bh-weapon-fields label {display:flex;align-items:center;justify-content:space-between;gap:3px;}
+.boothill .bh-martial-page .bh-weapon-fields input[type=number] {width:54px;height:25px;flex:none;text-align:center;font-weight:bold;padding:0 2px;}
+.boothill .bh-martial-page .bh-martial-ranges {border-top:1px solid var(--bh-rule);padding-top:6px;}
+.boothill .bh-martial-ranges legend {padding:0 6px 0 0;color:var(--bh-muted);font:12px Georgia,serif;}
+.boothill .bh-martial-notes {font-size:11px;color:var(--bh-muted);}
+.boothill .bh-martial-notes textarea {display:block;width:100%;min-height:44px;height:52px;margin-top:4px;padding:5px 7px;resize:vertical;font:13px/1.4 Arial,sans-serif;color:var(--bh-ink);background:transparent;border:1px solid var(--bh-rule);border-radius:3px;}
+.boothill .bh-martial-notes textarea:focus {outline:1px solid var(--bh-accent);}
 .boothill .bh-martial {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 4px;border-bottom:1px solid var(--bh-rule);}
 .boothill .bh-martial small {color:var(--bh-muted);font-size:10px;}
 .boothill .bh-martial .bh-melee-buttons {display:flex;grid-column:1/-1;gap:6px;}

@@ -1,4 +1,4 @@
-<section class="bh-page">
+<section class="bh-page{{#if martial}} bh-martial-page{{/if}}">
   <header class="bh-header bh-item-header">
     <img class="bh-item-image" src="{{item.img}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" role="button" aria-label="{{localize 'BOOTHILL.Basic.Image'}}"{{/if}}>
     <div class="bh-identity">
@@ -15,17 +15,23 @@
       <label>{{localize 'BOOTHILL.Text.8b23c081'}}
         <input type="number" name="system.weight" min="0" step="0.001" data-step="0.001" value="{{system.weight}}">
       </label>
-      {{#if martial}}<label>{{localize "BOOTHILL.Martial.speed"}}<input type="number" name="system.speed" min="-10" step="1" value="{{system.speed}}"></label><label>{{localize "BOOTHILL.Martial.wound"}}<input type="number" name="system.wound" min="-10" step="1" value="{{system.wound}}"></label>{{/if}}
+      {{#if martial}}<label>{{localize "BOOTHILL.Martial.speed"}}<input type="number" name="system.speed" min="-10" step="1" value="{{system.speed}}"></label>{{/if}}
     </fieldset>
     {{#if martial}}
+    <fieldset class="bh-weapon-fields bh-martial-wounds" {{#unless editable}}disabled{{/unless}}>
+      <label>{{localize "BOOTHILL.Martial.wound"}}<input type="number" name="system.wound" min="-10" step="1" value="{{system.wound}}"></label>
+      <label>{{localize "BOOTHILL.Martial.ThrowWound"}}<input type="number" name="system.throwWound" min="-10" step="1" value="{{system.throwWound}}"></label>
+    </fieldset>
     <fieldset class="bh-weapon-fields bh-martial-ranges" {{#unless editable}}disabled{{/unless}}>
       <legend>{{localize "BOOTHILL.Text.7eee82f2"}} ({{unitName}})</legend>
       <label>{{localize "BOOTHILL.Martial.short"}}<input type="number" name="system.short" min="0" step="1" value="{{system.short}}"></label>
       <label>{{localize "BOOTHILL.Martial.long"}}<input type="number" name="system.medium" min="0" step="1" value="{{system.medium}}"></label>
       <label>{{localize "BOOTHILL.Martial.extreme"}}<input type="number" name="system.long" min="0" step="1" value="{{system.long}}"></label>
-      <label style="grid-column:1/-1">{{localize "BOOTHILL.Martial.ThrowWound"}}<input type="number" name="system.throwWound" min="-10" step="1" value="{{system.throwWound}}"></label>
     </fieldset>
-    {{/if}}
+    <label class="bh-martial-notes">{{localize "BOOTHILL.Text.b610a7fb"}}
+      <textarea name="system.description" rows="2" {{#unless editable}}readonly{{/unless}}>{{notes}}</textarea>
+    </label>
+    {{else}}
     <section class="bh-section bh-basic-description" aria-label="{{localize 'BOOTHILL.Basic.Description'}}">
       <h2>{{localize 'BOOTHILL.Basic.Description'}}</h2>
       {{#if editable}}
@@ -34,5 +40,6 @@
         <div class="editor-content">{{{description}}}</div>
       {{/if}}
     </section>
+    {{/if}}
   </div>
 </section>
