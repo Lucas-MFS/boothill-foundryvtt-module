@@ -54,7 +54,7 @@
         <tr>
           <td><img class="bh-weapon-thumb" src="{{#if img}}{{img}}{{else}}icons/svg/item-bag.svg{{/if}}" alt=""></td>
           <td><button type="button" class="bh-roll-name" data-action="{{#if documentItem}}openWeapon{{else}}editGear{{/if}}" data-id="{{id}}" {{#unless documentItem}}{{#unless @root.editable}}disabled{{/unless}}{{/unless}}>{{name}}</button></td>
-          <td>{{#if single}}{{quantity}}{{else}}<input type="number" min="0" step="1" value="{{quantity}}" data-inventory-id="{{id}}" data-field="quantity" data-document-item="{{documentItem}}" aria-label="{{localize 'BOOTHILL.Text.dc4225e'}} {{name}}" {{#unless @root.editable}}disabled{{/unless}}>{{/if}}</td>
+          <td><input type="number" required min="{{#if allowZero}}0{{else}}1{{/if}}" step="1" value="{{quantity}}" data-inventory-id="{{id}}" data-field="quantity" data-document-item="{{documentItem}}" aria-label="{{localize 'BOOTHILL.Text.dc4225e'}} {{name}}" {{#unless @root.editable}}disabled{{/unless}}></td>
           <td><input type="number" min="0" step="0.01" value="{{weight}}" data-inventory-id="{{id}}" data-field="weight" data-weapon="{{weapon}}" data-document-item="{{documentItem}}" aria-label="{{localize 'BOOTHILL.Text.6796883'}} {{name}} {{localize 'BOOTHILL.Text.38dd3267'}}" {{#unless @root.editable}}disabled{{/unless}}></td>
           <td><button type="button" class="bh-remove-gear" data-action="removeGear" data-id="{{id}}" data-weapon="{{weapon}}" data-document-item="{{documentItem}}" aria-label="{{localize 'BOOTHILL.Text.66a25ebd'}} {{name}}" title="{{localize 'BOOTHILL.Text.44229465'}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fas fa-trash-can" aria-hidden="true"></i></button></td>
         </tr>

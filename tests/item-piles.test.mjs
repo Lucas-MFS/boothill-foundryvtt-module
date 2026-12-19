@@ -56,12 +56,12 @@ test('o cofre pode gravar quantidade em dados selados sem empilhar armas e itens
   globalThis.foundry={abstract:{TypeDataModel:class{}},data:{fields:{
     NumberField:Field,StringField:Field,BooleanField:Field,HTMLField:Field
   }},applications:{api:{ApplicationV2:class{},HandlebarsApplicationMixin:Base=>Base},sheets:{ItemSheetV2:class{}}}};
-  const {BasicItemData}=await import('../scripts/basic-item.mjs');
+  const {BasicItemData,MartialData}=await import('../scripts/basic-item.mjs');
   const {WeaponData}=await import('../scripts/weapon.mjs');
   const {AmmunitionData}=await import('../scripts/ammunition.mjs');
   const config=itemPilesConfig();
   const [,key]=config.ITEM_QUANTITY_ATTRIBUTE.split('.');
-  for(const [type,model] of Object.entries({weapon:WeaponData,basic:BasicItemData,ammunition:AmmunitionData})){
+  for(const [type,model] of Object.entries({weapon:WeaponData,basic:BasicItemData,martial:MartialData,ammunition:AmmunitionData})){
     const schema=model.defineSchema();
     const system=Object.fromEntries(Object.entries(schema).map(([k,v])=>[k,v.options.initial]));
     const data=config.ITEM_TRANSFORMER({type,system});
@@ -69,11 +69,11 @@ test('o cofre pode gravar quantidade em dados selados sem empilhar armas e itens
     const single=type!=='ammunition';
     assert.equal(config.UNSTACKABLE_ITEM_TYPES.includes(type),single);
     assert.equal(data.system[key],single?1:50);
-    data.system[key]=single?1:12;
-    assert.equal(data.system[key],single?1:12);
+    data.system[key]=12;
+    assert.equal(data.system[key],12);
     if(single){
       assert.equal(schema[key].options.min,1);
-      assert.equal(schema[key].options.max,1);
+      assert.equal(schema[key].options.max,undefined);
     }
   }
 });

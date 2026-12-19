@@ -12,7 +12,7 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
     const number=(initial,min=0)=>new NumberField({required:true,nullable:false,integer:true,min,initial});
     return {
       // Item Piles writes quantity on sealed vault data even for non-stackable items.
-      quantity:new NumberField({required:true,nullable:false,integer:true,initial:1,min:1,max:1}),
+      quantity:new NumberField({required:true,nullable:false,integer:true,initial:1,min:1}),
       price:new NumberField({required:true,nullable:false,min:0,initial:0}),ammunitionId:new StringField({initial:''}),reloadSound:new StringField({initial:''}),reloadVolume:new NumberField({min:0,max:1,initial:.6,nullable:false}),shotSound:new StringField({initial:''}),shotVolume:new NumberField({min:0,max:1,initial:.6,nullable:false}),malfunction:new StringField({initial:'',blank:true,choices:['','jam','cleaning']}),jamProgress:number(0),weight:new NumberField({min:0,initial:0}),model:new StringField({required:true,choices:Object.keys(WEAPON_MODELS),initial:'singleAction'}),
       hands:new NumberField({integer:true,nullable:true,initial:null,choices:[1,2]}),capacity:number(6,1),ammo:number(0),roundsPerLoad:number(3,1),turnsPerLoad:number(1,1),reloadProgress:number(0),
       short:number(10),long:number(20),extreme:number(55),speed:number(1,-2),wound:number(0,-10),

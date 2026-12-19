@@ -29,7 +29,7 @@ test('roupa pesa uma unidade e não altera quantidade de munição',()=>{
     {type:'ammunition',system:{quantity:5,weight:.01}},{type:'weapon',system:{weight:1}}];
   const gear=inventoryItems({items});
   assert.deepEqual(gear.map(row=>row.quantity),[1,5,1]);
-  assert.equal(gear[0].single,true);
+  assert.equal(gear[0].allowZero,false);
   assert.equal(gear[0].weapon,false);
   assert.equal(gear[0].documentItem,true);
   assert.equal(Math.round(gear.reduce((sum,row)=>sum+row.quantity*row.weight,0)*1000),1575);
@@ -60,5 +60,18 @@ test('observações marciais preservam HTML antigo até o texto ser editado',asy
  for(const lang of ['pt-BR','en']){
    const dict=JSON.parse(read('lang/'+lang+'.json'));
    for(const [,key] of html.matchAll(/localize ['"]([^'"]+)['"]/g))assert.ok(dict[key],key);
+ }
+});
+
+test('inventário usa quantidades salvas e peso unitário em todas as fichas',()=>{
+ const items=['weapon','martial','basic','equipment','ammunition'].map((type,i)=>({type,system:{quantity:i===4?0:3,weight:0.5}}));
+ const rows=inventoryItems({items});
+ assert.deepEqual(rows.map(row=>row.quantity),[3,3,3,3,0]);
+ assert.deepEqual(rows.map(row=>row.allowZero),[false,false,false,true,true]);
+ assert.equal(rows.reduce((total,row)=>total+row.quantity*row.weight,0),6);
+ for(const sheet of ['character','horse']){
+   const template=read('templates/'+sheet+'.hbs');
+   assert.ok(!template.includes('{{#if single}}'));
+   assert.match(template,/data-field="quantity".*?{{#unless @root.editable}}disabled/);
  }
 });

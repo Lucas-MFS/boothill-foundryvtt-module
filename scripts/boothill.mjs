@@ -137,7 +137,11 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     });
     for(const input of this.element.querySelectorAll('[data-inventory-id]')) input.addEventListener('change',async()=>{
       const value=input.valueAsNumber,field=input.dataset.field,id=input.dataset.inventoryId;
-      if(!Number.isFinite(value)||value<0||(field==='quantity'&&(!Number.isInteger(value)||(input.dataset.documentItem!=='true'&&value<1)))) return;
+      if(!this.isEditable||!this.actor.isOwner)return;
+      if(!Number.isFinite(value)||value<0||(field==='quantity'&&(!Number.isSafeInteger(value)||value<Number(input.min)))){
+        input.value=input.defaultValue;
+        return;
+      }
       if(input.dataset.documentItem==='true') await this.actor.items.get(id)?.update({[`system.${field}`]:value});
       else await this.actor.update({'system.inventory':this.actor.system.inventory.map(i=>i.id===id?{...i,[field]:value}:i)});
     });

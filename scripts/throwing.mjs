@@ -53,7 +53,7 @@ export async function dropThrown(actor,item,ground){
     token=await fromUuid(created.tokenUuid);
   }
   if(!token?.actor||token.actorLink||token.actor===actor)throw Error('Invalid destination');
-  const moved=await api.transferItems(actor,token,[item.type==='ammunition'?{_id:item.id,quantity:1}:item.id]);
+  const moved=await api.transferItems(actor,token,[item.type==='ammunition'||item.system?.quantity>1?{_id:item.id,quantity:1}:item.id]);
   if(!moved||Array.isArray(moved)&&!moved.length){
     if(token.isOwner&&!token.actor.items.size&&actor.items.has(item.id))await token.delete();
     throw Error('Item Piles refused transfer');
