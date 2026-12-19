@@ -39,7 +39,7 @@ test('arma marcial respeita faixas opcionais e peso unitário',async()=>{
  const {MartialData,throwBands}=await import('../scripts/basic-item.mjs');
  const schema=MartialData.defineSchema();
  for(const key of ['speed','price','wound','short','medium','long'])assert.ok(schema[key]);
- assert.deepEqual(throwBands({short:2,medium:4,long:8}),['short','medium','long']);
+ assert.deepEqual(throwBands({short:2,medium:4,long:8}),['short','long','extreme']);
  assert.deepEqual(throwBands({short:3,medium:2,long:8}),[]);
  assert.deepEqual(throwBands({short:3,medium:0,long:0}),['short']);
  assert.deepEqual(throwBands({}),[]);

@@ -31,7 +31,7 @@ export class BasicItemSheet extends foundry.applications.api.HandlebarsApplicati
 export class MartialData extends BasicItemData {
   static defineSchema(){
     const number=(min)=>new foundry.data.fields.NumberField({required:true,nullable:false,integer:true,initial:0,min});
-    return {...super.defineSchema(),speed:number(-10),wound:number(0),short:number(0),medium:number(0),long:number(0)};
+    return {...super.defineSchema(),speed:number(-10),wound:number(-10),throwWound:new foundry.data.fields.NumberField({required:true,nullable:false,integer:true,initial:-1,min:-10}),short:number(0),medium:number(0),long:number(0)};
   }
 }
 export class MartialSheet extends BasicItemSheet {
@@ -40,5 +40,6 @@ export class MartialSheet extends BasicItemSheet {
 }
 export function throwBands(system){
   const bands=['short','medium','long'].filter(key=>system[key]>0);
-  return bands.every((key,i)=>!i||system[key]>system[bands[i-1]])?bands:[];
+  const names={short:'short',medium:'long',long:'extreme'};
+  return bands.every((key,i)=>!i||system[key]>system[bands[i-1]])?bands.map(k=>names[k]):[];
 }

@@ -1,3 +1,4 @@
+import {throwScene,throwBase,throwDialog,dropThrown,penalty} from './throwing.mjs';
 import {registerLoot} from './corpse-loot.mjs';
 import {charmEnabled,registerUnofficial} from './unofficial.mjs';
 import {registerTheme} from './sheet-theme.mjs';
@@ -346,27 +347,26 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       const {skills,trained,attributes,health}=actor.system;
       const label=k=>game.i18n.localize('BOOTHILL.Martial.'+k);
       if(healthSummary(health,attributes.strength).unconscious) return ui.notifications.warn(t("O personagem está incapacitado."));
-      if(!isWorkTrained('arremesso',skills,trained)) return ui.notifications.warn(t("Perícia não treinada."));
+
       const {allowedHands}=await import('./melee-rules.mjs');
       const held=this.heldWeapons();
       if(!allowedHands(actor).some(side=>side==='right'?!held.length:held.reduce((n,i)=>n+handsRequired(i.system),0)<2)) return ui.notifications.warn(label('Free'));
-      const bands=throwBands(item.system);
-      if(!bands.length) return ui.notifications.warn(label('Missing'));
-      const options=bands.map(k=>'<option value="'+k+'">'+label(k)+' ('+item.system[k]+')</option>').join('');
-      const choice=await foundry.applications.api.DialogV2.prompt({
-        window:{title:label('Throw')+' · '+item.name},rejectClose:false,
-        content:'<div class="form-group"><label>'+label('Ranges')+'</label><select name="band">'+options+'</select></div><div class="form-group"><label>'+t("Modificador")+'</label><input type="number" name="modifier" step="1" value="0"></div><p class="hint">'+label('Hint')+'</p>',
-        ok:{label:label('Throw'),callback:(e,b,d)=>({band:d.element.querySelector('[name=band]').value,modifier:Number(d.element.querySelector('[name=modifier]').value)})}
-      });
-      if(!choice||!bands.includes(choice.band)||!Number.isInteger(choice.modifier)) return;
-      const effect=pendingMeleeModifier(actor);
+      const targets=[...game.user.targets],target=targets[0];
+      if(targets.length>1||target?.actor===actor||target?.document?.actor===actor)return ui.notifications.warn(label('Target'));
+      const scene=throwScene(actor,target),base=throwBase(actor.system),effect=pendingMeleeModifier(actor);
+      const choice=await throwDialog(item,base,effect,attributes.luck,scene);
+      if(!choice||!throwBands(item.system).includes(choice.band)||!Number.isInteger(choice.modifier)||!actor.items.get(item.id))return;
       const roll=await new Roll('1d20').evaluate();
       const check={title:item.name+' · '+label('Throw')+' · '+label(choice.band),die:roll.total,
-        target:skills.arremesso+choice.modifier+effect,luck:attributes.luck,defectCleared:true,
-        modifiers:[[t("Juiz"),choice.modifier],[t("Efeito de briga"),effect]],
-        shot:{weaponName:item.name,img:item.img,mode:'aimed',range:choice.band,skill:skills.arremesso,wound:item.system.wound}};
+        target:base+penalty[choice.band]+choice.modifier+effect,luck:attributes.luck,defectCleared:true,
+        note:label('Base')+' '+base+' · '+label('Cost'),modifiers:[[label(choice.band),penalty[choice.band]],[t("Juiz"),choice.modifier],[t("Efeito de briga"),effect]],
+        shot:{weaponName:item.name,img:item.img,mode:'aimed',range:choice.band,skill:0,targetTokenUuid:target?.document?.uuid??null,wound:item.system.throwWound??-1}};
       const {rollCard}=await import('./chat.mjs');
       await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),style:CONST.CHAT_MESSAGE_STYLES.ROLL,rolls:[roll],content:rollCard(check),flags:{boothill:{check}}});
+      if(scene.ground){
+        try {await dropThrown(actor,item,scene.ground);}
+        catch(error){console.error(error);ui.notifications.warn(label('Failed'));}
+      }
       await consumeMeleeModifier(actor);
     } finally {this._meleeRolling=false;}
   }

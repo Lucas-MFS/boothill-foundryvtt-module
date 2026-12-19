@@ -17,7 +17,7 @@
       {{#each martialItems}}
       <div class="bh-martial draggable" draggable="true" data-item-id="{{id}}">
         <button type="button" class="bh-roll-name bh-inventory-name" data-action="openWeapon" data-id="{{id}}">
-          <img class="bh-weapon-thumb" src="{{img}}" alt=""><span>{{name}}<small>{{localize "BOOTHILL.Martial.wound"}} +{{system.wound}}</small></span>
+          <img class="bh-weapon-thumb" src="{{img}}" alt=""><span>{{name}}<small>{{localize "BOOTHILL.Martial.wound"}} {{system.wound}} · {{localize "BOOTHILL.Martial.ThrowWound"}} {{system.throwWound}}</small></span>
         </button>
         <button type="button" class="bh-remove-gear" data-action="removeGear" data-id="{{id}}" data-weapon="true" aria-label="{{localize 'BOOTHILL.Text.66a25ebd'}} {{name}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fas fa-trash-can"></i></button>
         <div class="bh-melee-buttons">

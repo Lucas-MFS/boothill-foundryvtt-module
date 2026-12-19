@@ -120,7 +120,7 @@ test('animal selvagem possui saúde de quadrúpede e modificadores próprios',as
 test('arma marcial usa rapidez, arremesso e ferimento no chat sem gastar o item',async()=>{
  const {CharacterSheet}=await import('../scripts/boothill.mjs');
  const {attackMelee}=await import('../scripts/melee-actions.mjs');
- const sheet=new CharacterSheet(),item={id:'a',type:'martial',name:'Lança',img:'test.webp',system:{speed:2,wound:3,short:4,medium:8,long:12}};
+ const sheet=new CharacterSheet(),item={id:'a',type:'martial',name:'Lança',img:'test.webp',system:{speed:2,wound:3,throwWound:-1,short:4,medium:8,long:12}};
  sheet.isEditable=true;
  sheet.submit=async()=>{};
  sheet.actor={uuid:'Actor.one',type:'character',getFlag:()=>undefined,items:[item],system:{attributes:{strength:12,coordination:10,luck:4},skills:{arremesso:12,'faca-espada':5},trained:{arremesso:true},identity:{},combat:{movement:'still'},health:{points:0,temporary:0,locations:Object.fromEntries(['head','leftShoulder','rightShoulder','leftArm','rightArm','chest','abdomen','leftLeg','rightLeg'].map(id=>[id,{light:0,serious:0}]))}}};
@@ -131,14 +131,51 @@ test('arma marcial usa rapidez, arremesso e ferimento no chat sem gastar o item'
  const checks=[];
  globalThis.ChatMessage={getSpeaker:()=>({}),create:m=>checks.push(m.flags.boothill.check)};
  globalThis.Roll=class {async evaluate(){return {total:12}}};
- foundry.applications.api.DialogV2.prompt=async()=>({band:'medium',modifier:-2});
+ foundry.applications.api.DialogV2.prompt=async()=>({band:'long',modifier:-2});
  assert.equal(sheet.rapidityFor(item).total,12);
  await CharacterSheet.throwMartial.call(sheet,{}, {dataset:{id:'a'}});
- assert.equal(checks[0].target,10);
- assert.equal(checks[0].shot.wound,3);
- assert.equal(checks[0].shot.range,'medium');
+ assert.equal(checks[0].target,8);
+ assert.equal(checks[0].shot.wound,-1);
+ assert.equal(checks[0].shot.range,'long');
  await attackMelee.call(sheet,{}, {dataset:{mode:'knife',id:'a'}});
  assert.equal(checks[1].bladeHit,true);
  assert.match(checks[1].title,/Lança/);
  assert.equal(sheet.actor.items.length,1);
+});
+test('arremesso sem treino, distâncias em jardas, limites e Sorte',async()=>{
+ const {throwBase,measuredBand,chance,throwScene,penalty}=await import('../scripts/throwing.mjs');
+ const system={short:2,medium:4,long:8};
+ assert.equal(throwBase({attributes:{coordination:13},skills:{},trained:{}}),5);
+ assert.deepEqual([2,2.1,4,4.1,8,9].map(d=>measuredBand(system,d)),['short','long','long','extreme','extreme',undefined]);
+ assert.deepEqual(Object.values(penalty),[0,-2,-5]);
+ assert.deepEqual([0,9,12,14,20].map(n=>chance(n,8)),[2,45,60,70,97]);
+ const actor={},target={center:{x:200,y:200},document:{}};
+ globalThis.canvas={ready:true,scene:{grid:{units:'ft'}},grid:{size:100,measurePath:()=>({distance:12})},tokens:{placeables:[{actor,center:{x:0,y:0}}]}};
+ assert.equal(measuredBand(system,throwScene(actor,target).yards),'long');
+ delete globalThis.canvas;
+});
+test('Item Piles só recebe uma transferência após criar destino válido',async()=>{
+ const {dropThrown}=await import('../scripts/throwing.mjs');
+ const item={id:'faca'},actor={items:new Map([[item.id,item]])};
+ let calls=0;
+ const token={actor:{items:new Map()},isOwner:true,delete:async()=>{token.removed=true}};
+ globalThis.fromUuid=async()=>token;
+ const api={createItemPile:async()=>false,transferItems:async()=>{calls++;return false}};
+ await assert.rejects(dropThrown(actor,item,{api}));
+ assert.equal(calls,0);
+ api.createItemPile=async()=>({tokenUuid:'Token.pile'});
+ await assert.rejects(dropThrown(actor,item,{api}));
+ assert.equal(token.removed,true);
+ assert.ok(actor.items.has(item.id));
+ api.transferItems=async(source,dest,ids)=>{
+   assert.deepEqual(ids,['faca']);
+   dest.actor.items.set(item.id,source.items.get(item.id));
+   source.items.delete(item.id);
+   return [item];
+ };
+ await dropThrown(actor,item,{api});
+ assert.equal(actor.items.size,0);
+ assert.equal(token.actor.items.size,1);
+ await assert.rejects(dropThrown(actor,item,{api}));
+ delete globalThis.fromUuid;
 });

@@ -15,14 +15,15 @@
       <label>{{localize 'BOOTHILL.Text.8b23c081'}}
         <input type="number" name="system.weight" min="0" step="0.001" data-step="0.001" value="{{system.weight}}">
       </label>
-      {{#if martial}}<label>{{localize "BOOTHILL.Martial.speed"}}<input type="number" name="system.speed" min="-10" step="1" value="{{system.speed}}"></label><label>{{localize "BOOTHILL.Martial.wound"}}<input type="number" name="system.wound" min="0" step="1" value="{{system.wound}}"></label>{{/if}}
+      {{#if martial}}<label>{{localize "BOOTHILL.Martial.speed"}}<input type="number" name="system.speed" min="-10" step="1" value="{{system.speed}}"></label><label>{{localize "BOOTHILL.Martial.wound"}}<input type="number" name="system.wound" min="-10" step="1" value="{{system.wound}}"></label>{{/if}}
     </fieldset>
     {{#if martial}}
     <fieldset class="bh-weapon-fields bh-martial-ranges" {{#unless editable}}disabled{{/unless}}>
-      <legend>{{localize "BOOTHILL.Martial.Ranges"}}</legend>
+      <legend>{{localize "BOOTHILL.Martial.Ranges"}} (yd)</legend>
       <label>{{localize "BOOTHILL.Martial.short"}}<input type="number" name="system.short" min="0" step="1" value="{{system.short}}"></label>
-      <label>{{localize "BOOTHILL.Martial.medium"}}<input type="number" name="system.medium" min="0" step="1" value="{{system.medium}}"></label>
-      <label>{{localize "BOOTHILL.Martial.long"}}<input type="number" name="system.long" min="0" step="1" value="{{system.long}}"></label>
+      <label>{{localize "BOOTHILL.Martial.long"}}<input type="number" name="system.medium" min="0" step="1" value="{{system.medium}}"></label>
+      <label>{{localize "BOOTHILL.Martial.extreme"}}<input type="number" name="system.long" min="0" step="1" value="{{system.long}}"></label>
+      <label style="grid-column:1/-1">{{localize "BOOTHILL.Martial.ThrowWound"}}<input type="number" name="system.throwWound" min="-10" step="1" value="{{system.throwWound}}"></label>
     </fieldset>
     {{/if}}
     <section class="bh-section bh-basic-description" aria-label="{{localize 'BOOTHILL.Basic.Description'}}">
