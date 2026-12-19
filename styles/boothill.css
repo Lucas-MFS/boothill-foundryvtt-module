@@ -241,6 +241,7 @@ select[data-bh-pellets-count] option {
   background-color: #f6f3ec;
   color: var(--bh-ink, #292923);
 }
+.bh-roll-card button[data-bh-injury="location"] {display:flex;width:fit-content;max-width:100%;margin-inline:auto;align-items:center;justify-content:center;text-align:center;}
 .bh-roll-card [data-bh-injury] {height:auto;min-height:30px;padding:5px;background:#f6f3ec;color:#302b24;border:1px solid #b5ac99;border-radius:2px;font:11px Arial,sans-serif;margin-top:10px;}
 .bh-choice-map {position:relative;height:350px;margin-top:10px;}
 .bh-choice-map img {position:absolute;height:330px;width:120px;object-fit:contain;left:50%;transform:translateX(-50%);border:0;opacity:.22;}

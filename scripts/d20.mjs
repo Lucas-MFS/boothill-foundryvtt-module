@@ -14,7 +14,7 @@ export function attachDice(content,message){
     const [roll]=rolls.splice(index,1);
     if(!roll.toAnchor)continue;
     const tooltip=roll.formula+' = '+value;
-    const link=roll.toAnchor({label:String(value),icon:'fa-solid fa-dice-d20'});
+    const link=roll.toAnchor({icon:'fa-solid fa-dice-d20'});
     link.dataset.tooltip=tooltip;
     link.setAttribute('aria-label',tooltip);
     link.tabIndex=0;
