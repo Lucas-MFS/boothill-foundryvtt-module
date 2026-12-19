@@ -1,3 +1,4 @@
+import {distanceName} from './localization.mjs';
 export class BasicItemData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const {HTMLField,NumberField}=foundry.data.fields;
@@ -24,7 +25,7 @@ export class BasicItemSheet extends foundry.applications.api.HandlebarsApplicati
     const description=await foundry.applications.ux.TextEditor.implementation.enrichHTML(item.system.description,{
       relativeTo:item,secrets:item.isOwner,rollData:item.getRollData()
     });
-    return {...context,item,martial:item.type==="martial",system:item.system,editable:this.isEditable,description,descriptionField:item.system.schema.fields.description};
+    return {...context,item,unitName:item.type==='martial'?distanceName():null,martial:item.type==="martial",system:item.system,editable:this.isEditable,description,descriptionField:item.system.schema.fields.description};
   }
 }
 

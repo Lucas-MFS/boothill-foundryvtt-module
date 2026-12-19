@@ -22,3 +22,13 @@ export function localized(value) {
   proxies.set(value,proxy);
   return proxy;
 }
+
+export function distanceUnit(){
+  return globalThis.game?.settings?.get?.('boothill','distanceUnit')==='yd'?'yd':'m';
+}
+export function distanceText(source){
+  return t(source).replace(/\bm\b/g,distanceUnit());
+}
+export function distanceName(){
+  return game.i18n.localize(distanceUnit()==='yd'?'BOOTHILL.Units.Yards':'BOOTHILL.Units.Meters').toLowerCase();
+}

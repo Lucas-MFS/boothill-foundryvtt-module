@@ -19,7 +19,7 @@
     </fieldset>
     {{#if martial}}
     <fieldset class="bh-weapon-fields bh-martial-ranges" {{#unless editable}}disabled{{/unless}}>
-      <legend>{{localize "BOOTHILL.Text.7eee82f2"}} ({{localize "BOOTHILL.Martial.Yards"}})</legend>
+      <legend>{{localize "BOOTHILL.Text.7eee82f2"}} ({{unitName}})</legend>
       <label>{{localize "BOOTHILL.Martial.short"}}<input type="number" name="system.short" min="0" step="1" value="{{system.short}}"></label>
       <label>{{localize "BOOTHILL.Martial.long"}}<input type="number" name="system.medium" min="0" step="1" value="{{system.medium}}"></label>
       <label>{{localize "BOOTHILL.Martial.extreme"}}<input type="number" name="system.long" min="0" step="1" value="{{system.long}}"></label>

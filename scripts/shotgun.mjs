@@ -1,4 +1,4 @@
-import {t} from './localization.mjs';
+import {t,distanceText} from './localization.mjs';
 import {HIT_REGIONS,injuryResult} from './injury.mjs';
 export function isShotgun(data) {return ['shotgun','sawedOff'].includes(data.shot?.model);}
 export function pelletCount(die,range) {
@@ -17,14 +17,14 @@ export function pelletsCard(data) {
 }
 export function spreadCard(data) {
  const info=spreadInfo(data);
- return info?`<section class="bh-spread"><h4>${t("Dispersão")}</h4><p>${t("Alvos até")} ${info.radius} ${t("m do alvo original · Chance secundária")} ${info.target}.</p><small>${t("O Juiz determina quem está na área. Localização sem ajuste. Nenhum dano secundário é aplicado automaticamente.")}</small><button type="button" data-bh-pellets="secondary">${t("Rolar contra alvo secundário")}</button></section>`:'';
+ return info?`<section class="bh-spread"><h4>${t("Dispersão")}</h4><p>${t("Alvos até")} ${info.radius} ${distanceText("m do alvo original · Chance secundária")} ${info.target}.</p><small>${t("O Juiz determina quem está na área. Localização sem ajuste. Nenhum dano secundário é aplicado automaticamente.")}</small><button type="button" data-bh-pellets="secondary">${t("Rolar contra alvo secundário")}</button></section>`:'';
 }
 
 export function pelletContext(data) {
  if(!data.pelletChild) return '';
  if(!data.secondary) return `<p class="bh-pellet-context"><strong>${t("Alvo original")}</strong> ${t("· localização ajustável")}</p>`;
  const radius=data.shot?.range==='long'?2:data.shot?.range==='extreme'?5:null;
- return `<p class="bh-pellet-context"><strong>${t("Alvo adicional")}</strong>${radius?` ${t("· até")} ${radius} ${t("m do alvo original")}`:''}</p>`;
+ return `<p class="bh-pellet-context"><strong>${t("Alvo adicional")}</strong>${radius?` ${t("· até")} ${radius} ${distanceText("m do alvo original")}`:''}</p>`;
 }
 export async function resolveSecondaryPellet(data) {
  if(!data.secondary) return {data,rolls:[]};

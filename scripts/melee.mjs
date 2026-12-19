@@ -1,4 +1,4 @@
-import {t} from './localization.mjs';
+import {t,distanceText} from './localization.mjs';
 import {damageAuthority,queueWorldUpdate,supportsHealth} from './damage.mjs';
 import {HOLDS} from './melee-rules.mjs';
 function meleeAuthority() {
@@ -8,7 +8,7 @@ function meleeAuthority() {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function meleeCard(data) {
  const r=data.result;
- return `<article class="bh-roll-card"><header><span>BOOT HILL</span><h3>${esc(data.title)}</h3></header><div class="bh-rapidity-score">${r.total}</div><small>d20 ${r.die} ${t("· Linha")} ${r.row??t("automática")}</small><p class="bh-roll-outcome">${esc(t(r.label))}</p><small class="bh-roll-modifiers">${(r.modifiers??[]).filter(([,v])=>v).map(([k,v])=>`${esc(t(k))} ${v>0?'+':''}${v}`).join(' · ')}</small><p>${esc(data.targetName)}: ${r.damage} ${t("ponto(s) temporário(s) · Próxima rolagem")} ${r.opponentEffect>0?'+':''}${r.opponentEffect}</p>${r.selfDamage||r.selfEffect?`<small>${t("Atacante:")} ${r.selfDamage} ${t("ponto(s) temporário(s) · Próxima rolagem")} ${r.selfEffect}</small>`:''}${data.applied?`<small>${t("Dano e efeitos aplicados.")}</small>`:`<button type="button" data-bh-melee-apply>${t("Aplicar golpe e efeitos")}</button>`}<small class="bh-roll-note">${t("Corpo a corpo: menos de 2 m; distância conferida pelo Juiz.")}</small></article>`;
+ return `<article class="bh-roll-card"><header><span>BOOT HILL</span><h3>${esc(data.title)}</h3></header><div class="bh-rapidity-score">${r.total}</div><small>d20 ${r.die} ${t("· Linha")} ${r.row??t("automática")}</small><p class="bh-roll-outcome">${esc(t(r.label))}</p><small class="bh-roll-modifiers">${(r.modifiers??[]).filter(([,v])=>v).map(([k,v])=>`${esc(t(k))} ${v>0?'+':''}${v}`).join(' · ')}</small><p>${esc(data.targetName)}: ${r.damage} ${t("ponto(s) temporário(s) · Próxima rolagem")} ${r.opponentEffect>0?'+':''}${r.opponentEffect}</p>${r.selfDamage||r.selfEffect?`<small>${t("Atacante:")} ${r.selfDamage} ${t("ponto(s) temporário(s) · Próxima rolagem")} ${r.selfEffect}</small>`:''}${data.applied?`<small>${t("Dano e efeitos aplicados.")}</small>`:`<button type="button" data-bh-melee-apply>${t("Aplicar golpe e efeitos")}</button>`}<small class="bh-roll-note">${distanceText("Corpo a corpo: menos de 2 m; distância conferida pelo Juiz.")}</small></article>`;
 }
 export async function requestMelee(message) {
  const gm=meleeAuthority();

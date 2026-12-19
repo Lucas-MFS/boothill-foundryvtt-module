@@ -1,4 +1,5 @@
-import {metersPerUnit} from './movement-ruler.mjs';
+import {distanceName} from './localization.mjs';
+import {sceneDistanceFactor} from './movement-ruler.mjs';
 import {isWorkTrained} from './rules.mjs';
 import {throwBands} from './basic-item.mjs';
 
@@ -10,8 +11,8 @@ export function throwBase({attributes,skills,trained}){
   return isWorkTrained('arremesso',skills,trained)?skills.arremesso:Math.ceil(attributes.coordination/3);
 }
 
-export function measuredBand(system,yards){
-  return throwBands(system).find(b=>yards<=limit(system,b)+1e-7);
+export function measuredBand(system,distance){
+  return throwBands(system).find(b=>distance<=limit(system,b)+1e-7);
 }
 export function throwScene(actor,target){
   const c=globalThis.canvas;
@@ -19,14 +20,14 @@ export function throwScene(actor,target){
   const tokens=c.tokens.placeables.filter(t=>t.actor===actor);
   const selected=tokens.filter(t=>t.controlled);
   const source=actor.token?.object??(selected.length===1?selected[0]:tokens.length===1?tokens[0]:null);
-  const factor=metersPerUnit(c.scene.grid.units);
+  const factor=sceneDistanceFactor(c.scene.grid.units);
   const distance=source&&factor?c.grid.measurePath([source.center,target.center]).distance:NaN;
   const size=c.grid.size;
   const position={x:Math.round(target.center.x-size/2),y:Math.round(target.center.y-size/2)};
   const api=game.itempiles?.API;
   const ground=api?.createItemPile&&api.transferItems&&game.users.some(u=>u.active&&u.isGM)
     ?{api,position,sceneId:c.scene.id,elevation:target.document.elevation??0}:null;
-  return {ground,yards:Number.isFinite(distance)?distance*factor/.9144:null};
+  return {ground,distance:Number.isFinite(distance)?distance*factor:null};
 }
 export async function dropThrown(actor,item,ground){
   const {api,position,sceneId,elevation}=ground;
@@ -46,12 +47,12 @@ export async function dropThrown(actor,item,ground){
     throw Error('Item Piles refused transfer');
   }
 }
-export async function throwDialog(item,{yards}){
+export async function throwDialog(item,{distance}){
   const system=item.system,bands=throwBands(system);
   if(!bands.length)return ui.notifications.warn(label('Missing')),null;
-  const fixed=Number.isFinite(yards);
-  const band=fixed?measuredBand(system,yards):bands[0];
-  if(!band)return ui.notifications.warn(label('Beyond')+' ('+yards.toFixed(2)+' '+label('Yards')+')'),null;
+  const fixed=Number.isFinite(distance);
+  const band=fixed?measuredBand(system,distance):bands[0];
+  if(!band)return ui.notifications.warn(label('Beyond')+' ('+distance.toFixed(2)+' '+distanceName()+')'),null;
   const options=bands.map(k=>'<option value="'+k+'" '+(k===band?'selected':'')+'>'+label(k)+'</option>').join('');
   const read=root=>({band:fixed?band:root.querySelector('[name=band]').value,modifier:Number(root.querySelector('[name=modifier]').value)});
   return foundry.applications.api.DialogV2.prompt({

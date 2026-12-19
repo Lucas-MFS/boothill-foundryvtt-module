@@ -1,4 +1,4 @@
-import {t} from './localization.mjs';
+import {t,distanceUnit} from './localization.mjs';
 import {reloadWithReserve} from './ammunition-rules.mjs';
 import {reportReload} from './reload-chat.mjs';
 import {playReloadSound} from './weapon-audio.mjs';
@@ -38,7 +38,7 @@ export class WeaponSheet extends foundry.applications.api.HandlebarsApplicationM
     header.insertBefore(button,header.querySelector('[data-action="close"]'));
   }
   async _prepareContext(options) {
-    return {...await super._prepareContext(options),item:this.document,system:this.document.system,editable:this.isEditable,
+    return {...await super._prepareContext(options),unit:distanceUnit(),item:this.document,system:this.document.system,editable:this.isEditable,
       models:Object.entries(WEAPON_MODELS).map(([id,m])=>({id,label:m.label,selected:id===this.document.system.model})),
       grips:[{id:1,label:t("Uma mão"),selected:handsRequired(this.document.system)===1},{id:2,label:t("Duas mãos"),selected:handsRequired(this.document.system)===2}].filter(g=>!['rifle','shotgun'].includes(WEAPON_MODELS[this.document.system.model].category)||g.id===2),
       ...weaponSummary(this.document.system)};
