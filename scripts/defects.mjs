@@ -1,3 +1,4 @@
+import {d20} from './d20.mjs';
 import {t} from './localization.mjs';
 // Table 5, reference PDF physical pages 25–26.
 export function defectResult(model,die,ammoBefore=2) {
@@ -15,5 +16,5 @@ export function defectCard(data) {
  if(!data.shot||data.bladeHit||data.secondary||data.pelletChild||data.die!==20) return '';
  if(!data.defect) return data.defectCleared?'':`<button type="button" data-bh-defect>${t("Verificar defeito · d20")}</button>`;
  const d=data.defect;
- return `<div class="bh-defect-result"><strong>${t("Defeito · d20")} ${d.die}: ${t(d.label)}</strong><p>${d.kind==='jam'?t("A bala disparou. Arma travada: 3 turnos para destravar; 2 com teste bem-sucedido de Criar Armas."):d.blocked==='cleaning'?t("A bala não disparou. Desmontar/limpar a arma antes de usá-la novamente."):d.kind==='misfire'?t("A bala não disparou; esta tentativa errou."):d.kind==='explosion'?t("O cilindro descarregou. Role a gravidade do ferimento na mão do atirador."):t("A bala disparou normalmente.")}</p>${d.kind==='explosion'&&!data.explosionMessage?`<button type="button" data-bh-explosion>${t("Ferimento na mão · d6")}</button>`:''}</div>`;
+ return `<div class="bh-defect-result"><strong>${t("Defeito · d20")} ${d20(d.die)}: ${t(d.label)}</strong><p>${d.kind==='jam'?t("A bala disparou. Arma travada: 3 turnos para destravar; 2 com teste bem-sucedido de Criar Armas."):d.blocked==='cleaning'?t("A bala não disparou. Desmontar/limpar a arma antes de usá-la novamente."):d.kind==='misfire'?t("A bala não disparou; esta tentativa errou."):d.kind==='explosion'?t("O cilindro descarregou. Role a gravidade do ferimento na mão do atirador."):t("A bala disparou normalmente.")}</p>${d.kind==='explosion'&&!data.explosionMessage?`<button type="button" data-bh-explosion>${t("Ferimento na mão · d6")}</button>`:''}</div>`;
 }

@@ -514,3 +514,14 @@ select[data-bh-pellets-count] option {
 .boothill .bh-martial .bh-melee-buttons {display:flex;grid-column:1/-1;gap:6px;}
 .boothill .bh-martial .bh-melee-buttons button {flex:1;font-size:11px;}
 .boothill .bh-armament h2 {flex-wrap:wrap;gap:4px;}
+
+.bh-roll-card .bh-d20 {font-weight:bold;color:inherit;}
+.bh-roll-card .bh-d20[data-bh-d20="1"] {color:#136332;}
+.bh-roll-card .bh-d20[data-bh-d20="20"] {color:#ad2020;}
+.bh-roll-card .bh-d20 a.inline-roll {
+  display:inline-flex;align-items:center;justify-content:center;gap:.18em;
+  font:inherit;color:inherit;background:rgba(255,255,255,.46);
+  border:1px solid #b5ac99;border-radius:4px;padding:0 .15em;white-space:nowrap;
+}
+.bh-roll-card .bh-d20 a.inline-roll i {font-size:.6em;color:inherit;margin:0;}
+.bh-roll-card .bh-d20 a.inline-roll:is(:hover,:focus-visible) {border-color:currentColor;text-shadow:none;}

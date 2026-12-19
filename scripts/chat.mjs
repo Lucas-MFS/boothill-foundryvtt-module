@@ -1,3 +1,4 @@
+import {d20,attachDice} from './d20.mjs';
 import {t} from './localization.mjs';
 import {promptDamageAdjustment} from './damage-adjustment.mjs';
 import {animalAttackCard} from './animal-attack.mjs';
@@ -29,7 +30,7 @@ export function rollCard(data) {
   const pending=!blocked&&!data.bladeHit&&needsLuck(die,target)&&!Number.isInteger(luckDie);
   const success=!blocked&&(data.bladeHit||succeeds(die,target,luckDie,luck));
   const state=pending||defectPending?'pending':success?'success':'failure';
-  return `<article class="bh-roll-card bh-roll-${state}"><header><span>BOOT HILL</span><div class="bh-roll-title">${data.shot?.img?`<img class="bh-roll-weapon" src="${escape(data.shot.img)}" alt="${escape(data.shot.weaponName??title)}" width="48" height="48">`:''}<h3>${attributeTitle(data.attributeId,title)}</h3></div></header><div class="bh-roll-score" aria-label="Chance ${target}${t("; rolagem")} ${die}"><strong>${target}</strong><span>/</span><strong>${die}</strong></div><div class="bh-roll-captions"><span>${data.bladeHit?t("Total ajustado"):t("Chance de acerto")}</span><span>${t("Rolagem · d20")}</span></div><p class="bh-roll-outcome">${defectPending?t("Aguardando verificação de defeito"):pending?t("Aguardando Sorte"):success?t("Sucesso"):t("Falha")}</p>${pelletContext(data)}${modifierText(modifiers)}${defectCard(data)}${pending?`<button type="button" data-bh-luck><i class="fas fa-clover" aria-hidden="true"></i> ${t("Rolar Sorte")} <span>${luck}</span></button>`:''}${Number.isInteger(luckDie)?`<div class="bh-luck-result">${t("Sorte")} <strong>${luck} / ${luckDie}</strong> · ${luckDie<=luck?t("Sucesso"):t("Falha")}</div>`:''}${!defectPending&&!pending&&success?(isShotgun(data)&&!data.pelletChild?pelletsCard(data):injuryCard(data)):''}${!defectPending&&!blocked?spreadCard(data):''}${note?`<small class="bh-roll-note">${escape(t(note))}</small>`:''}</article>`;
+  return `<article class="bh-roll-card bh-roll-${state}"><header><span>BOOT HILL</span><div class="bh-roll-title">${data.shot?.img?`<img class="bh-roll-weapon" src="${escape(data.shot.img)}" alt="${escape(data.shot.weaponName??title)}" width="48" height="48">`:''}<h3>${attributeTitle(data.attributeId,title)}</h3></div></header><div class="bh-roll-score" aria-label="Chance ${target}${t("; rolagem")} ${die}"><strong>${target}</strong><span>/</span><strong>${d20(die)}</strong></div><div class="bh-roll-captions"><span>${data.bladeHit?t("Total ajustado"):t("Chance de acerto")}</span><span>${t("Rolagem · d20")}</span></div><p class="bh-roll-outcome">${defectPending?t("Aguardando verificação de defeito"):pending?t("Aguardando Sorte"):success?t("Sucesso"):t("Falha")}</p>${pelletContext(data)}${modifierText(modifiers)}${defectCard(data)}${pending?`<button type="button" data-bh-luck><i class="fas fa-clover" aria-hidden="true"></i> ${t("Rolar Sorte")} <span>${luck}</span></button>`:''}${Number.isInteger(luckDie)?`<div class="bh-luck-result">${t("Sorte")} <strong>${luck} / ${d20(luckDie)}</strong> · ${luckDie<=luck?t("Sucesso"):t("Falha")}</div>`:''}${!defectPending&&!pending&&success?(isShotgun(data)&&!data.pelletChild?pelletsCard(data):injuryCard(data)):''}${!defectPending&&!blocked?spreadCard(data):''}${note?`<small class="bh-roll-note">${escape(t(note))}</small>`:''}</article>`;
 }
 export async function postCheck(actor,{title,attributeId=null,target,roll,modifiers=[],note='',shot=null,whisper=null}) {
   const check={title,attributeId,target,die:roll.total,luck:actor.system.attributes.luck,modifiers,note,shot};
@@ -45,6 +46,7 @@ export function registerChatCards() {
     const content=html.querySelector('.message-content');
     if(!content) return;
     content.innerHTML=rollCard(data);
+    attachDice(content,message);
     for(const action of content.querySelectorAll?.('[data-bh-defect],[data-bh-explosion]')??[]) {
       action.disabled=!(message.isAuthor||game.user.isGM)||resolving.has(message.id);
       action.addEventListener('click',async()=>{
