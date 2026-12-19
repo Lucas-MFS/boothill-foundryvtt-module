@@ -1,3 +1,8 @@
+export function blastCard(data){
+ return '<article class="bh-roll-card"><h3>'+escape(data.title)+'</h3><p>'+escape(data.note)+'</p><p>'+t('Ferimento')+' · '+data.target+' / '+d20(data.die)+'</p>'+
+  (data.injury?injuryCard(data):'<p>'+t('Sem ferimento')+'</p>')+'</article>';
+}
+
 import {d20,attachDice} from './d20.mjs';
 import {t} from './localization.mjs';
 import {promptDamageAdjustment} from './damage-adjustment.mjs';
@@ -23,6 +28,7 @@ export function modifierText(entries=[]) {
   return rows.length?`<small class="bh-roll-modifiers">${rows.map(([label,value])=>`${escape(t(label))} ${value>0?'+':''}${value}`).join(' · ')}</small>`:'';
 }
 export function rollCard(data) {
+  if(data.blast)return blastCard(data);
   if(data.animalAttack) return animalAttackCard(data);
   const {title,target,die,luck,luckDie,modifiers=[],note=''}=data;
   const defectPending=!!data.shot&&!data.bladeHit&&!data.secondary&&!data.pelletChild&&die===20&&!data.defectCleared&&!data.defect;
@@ -189,7 +195,7 @@ export function registerChatCards() {
     const damageButton=content.querySelector('[data-bh-damage]');
     if(damageButton) damageButton.title=t("Aplicar dano · Shift+clique para ajustar a gravidade");
     damageButton?.addEventListener('click',async event=>{
-      const selected=canvas.tokens.controlled;
+      const selected=data.blast?canvas.tokens.placeables.filter(token=>token.document.uuid===data.targetTokenUuid):canvas.tokens.controlled;
       if(selected.length!==1) return ui.notifications.warn(t("Selecione exatamente um token (não apenas um alvo)."));
       damageButton.disabled=true;
       try {

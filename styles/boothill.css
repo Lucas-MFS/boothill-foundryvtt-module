@@ -537,3 +537,13 @@ select[data-bh-pellets-count] option {
 }
 .bh-roll-card .bh-d20 a.inline-roll i {font-size:.6em;color:inherit;margin:0;}
 .bh-roll-card .bh-d20 a.inline-roll:is(:hover,:focus-visible) {border-color:currentColor;text-shadow:none;}
+
+.boothill .bh-equipment {margin-top:18px;}
+.boothill .bh-eq-row {display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--bh-rule);}
+.boothill .bh-eq-row button {width:auto;font-size:11px;min-height:26px;}
+.boothill .bh-eq-row .bh-roll-name {flex:1;min-width:0;text-align:left;font-size:13px;overflow-wrap:anywhere;}
+.boothill .bh-eq-row .fa-lightbulb {color:var(--bh-muted);}
+.boothill .bh-eq-row .bh-lit .fa-lightbulb {color:#e9a319;text-shadow:0 0 5px #ffb63b99;}
+.boothill .bh-eq-fields {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.boothill .bh-eq-fields .bh-wide {grid-column:1/-1;}
+.boothill .bh-eq-fields input[type=number],.boothill .bh-eq-fields file-picker {width:100%;}

@@ -1,0 +1,24 @@
+<section class="bh-page">
+  <header class="bh-header bh-item-header">
+    <img class="bh-item-image" src="{{item.img}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" role="button"{{/if}}>
+    <div class="bh-identity"><label class="bh-name">{{localize "BOOTHILL.Basic.Name"}}<input name="name" value="{{item.name}}" required {{#unless editable}}disabled{{/unless}}></label></div>
+  </header>
+  <div class="bh-body bh-compact-weapon">
+    <fieldset class="bh-weapon-fields bh-eq-fields" {{#unless editable}}disabled{{/unless}}>
+      <label class="bh-wide">{{localize "BOOTHILL.Text.d9d80e9f"}}<select name="system.kind"><option value="light" {{#if light}}selected{{/if}}>{{localize "BOOTHILL.Text.6b6747d7"}}</option><option value="explosive" {{#unless light}}selected{{/unless}}>{{localize "BOOTHILL.Text.a96f71e2"}}</option></select></label>
+      <label>{{localize "BOOTHILL.Text.2f4b11cb"}}<input type="number" name="system.quantity" min="0" step="1" value="{{system.quantity}}"></label>
+      <label>{{localize "BOOTHILL.Text.878bc145"}}<input type="number" name="system.price" min="0" step="0.01" value="{{system.price}}"></label>
+      <label>{{localize "BOOTHILL.Text.d092c6a1"}}<input type="number" name="system.weight" min="0" step="0.001" value="{{system.weight}}"></label>
+      {{#if light}}
+      <label>{{localize "BOOTHILL.Text.8375997a"}} ({{unit}})<input type="number" name="system.bright" min="0" step="any" value="{{system.bright}}"></label>
+      <label>{{localize "BOOTHILL.Text.6a7cd3c3"}} ({{unit}})<input type="number" name="system.dim" min="0" step="any" value="{{system.dim}}"></label>
+      <label>{{localize "BOOTHILL.Text.5f187bcf"}}<input type="color" name="system.color" value="{{system.color}}"></label>
+      <label style="grid-column:span 2">{{localize "BOOTHILL.Text.423892b6"}}<select name="system.animation">{{#each animations}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>{{localize "BOOTHILL.Text.86e48c25"}}<input type="number" name="system.intensity" min="0" max="10" step="1" value="{{system.intensity}}"></label>
+      {{else}}
+      <label class="bh-wide">{{localize "BOOTHILL.Text.9fb3e66"}}<file-picker type="audio" name="system.sound" value="{{system.sound}}"></file-picker></label>
+      {{/if}}
+      <label class="bh-wide">{{localize "BOOTHILL.Text.b610a7fb"}}<textarea name="system.notes" rows="2">{{system.notes}}</textarea></label>
+    </fieldset>
+  </div>
+</section>
