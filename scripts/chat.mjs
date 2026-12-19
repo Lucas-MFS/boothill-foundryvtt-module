@@ -9,6 +9,14 @@ import {mountedRecipient} from './mounts.mjs';
 import {selectableLocationChoices,horseLocationChoice,injuryCard,injuryResult} from './injury.mjs';
 import {needsLuck,succeeds} from './rules.mjs';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const ATTRIBUTE_ICONS=Object.freeze({
+  strength:'hand-fist',coordination:'crosshairs',observation:'eye',charm:'champagne-glasses',
+  stature:'person',luck:'clover',greed:'coins',bravery:'shield-halved',intelligence:'brain'
+});
+export function attributeTitle(id,title) {
+  const icon=Object.hasOwn(ATTRIBUTE_ICONS,id)?'<i class="fa-solid fa-'+ATTRIBUTE_ICONS[id]+'" aria-hidden="true"></i> ':'';
+  return icon+escape(title);
+}
 export function modifierText(entries=[]) {
   const rows=entries.filter(([,value])=>Number.isFinite(value)&&value!==0);
   return rows.length?`<small class="bh-roll-modifiers">${rows.map(([label,value])=>`${escape(t(label))} ${value>0?'+':''}${value}`).join(' · ')}</small>`:'';
@@ -21,10 +29,10 @@ export function rollCard(data) {
   const pending=!blocked&&!data.bladeHit&&needsLuck(die,target)&&!Number.isInteger(luckDie);
   const success=!blocked&&(data.bladeHit||succeeds(die,target,luckDie,luck));
   const state=pending||defectPending?'pending':success?'success':'failure';
-  return `<article class="bh-roll-card bh-roll-${state}"><header><span>BOOT HILL</span><div class="bh-roll-title">${data.shot?.img?`<img class="bh-roll-weapon" src="${escape(data.shot.img)}" alt="${escape(data.shot.weaponName??title)}" width="48" height="48">`:''}<h3>${escape(title)}</h3></div></header><div class="bh-roll-score" aria-label="Chance ${target}${t("; rolagem")} ${die}"><strong>${target}</strong><span>/</span><strong>${die}</strong></div><div class="bh-roll-captions"><span>${data.bladeHit?t("Total ajustado"):t("Chance de acerto")}</span><span>${t("Rolagem · d20")}</span></div><p class="bh-roll-outcome">${defectPending?t("Aguardando verificação de defeito"):pending?t("Aguardando Sorte"):success?t("Sucesso"):t("Falha")}</p>${pelletContext(data)}${modifierText(modifiers)}${defectCard(data)}${pending?`<button type="button" data-bh-luck><i class="fas fa-clover" aria-hidden="true"></i> ${t("Rolar Sorte")} <span>${luck}</span></button>`:''}${Number.isInteger(luckDie)?`<div class="bh-luck-result">${t("Sorte")} <strong>${luck} / ${luckDie}</strong> · ${luckDie<=luck?t("Sucesso"):t("Falha")}</div>`:''}${!defectPending&&!pending&&success?(isShotgun(data)&&!data.pelletChild?pelletsCard(data):injuryCard(data)):''}${!defectPending&&!blocked?spreadCard(data):''}${note?`<small class="bh-roll-note">${escape(t(note))}</small>`:''}</article>`;
+  return `<article class="bh-roll-card bh-roll-${state}"><header><span>BOOT HILL</span><div class="bh-roll-title">${data.shot?.img?`<img class="bh-roll-weapon" src="${escape(data.shot.img)}" alt="${escape(data.shot.weaponName??title)}" width="48" height="48">`:''}<h3>${attributeTitle(data.attributeId,title)}</h3></div></header><div class="bh-roll-score" aria-label="Chance ${target}${t("; rolagem")} ${die}"><strong>${target}</strong><span>/</span><strong>${die}</strong></div><div class="bh-roll-captions"><span>${data.bladeHit?t("Total ajustado"):t("Chance de acerto")}</span><span>${t("Rolagem · d20")}</span></div><p class="bh-roll-outcome">${defectPending?t("Aguardando verificação de defeito"):pending?t("Aguardando Sorte"):success?t("Sucesso"):t("Falha")}</p>${pelletContext(data)}${modifierText(modifiers)}${defectCard(data)}${pending?`<button type="button" data-bh-luck><i class="fas fa-clover" aria-hidden="true"></i> ${t("Rolar Sorte")} <span>${luck}</span></button>`:''}${Number.isInteger(luckDie)?`<div class="bh-luck-result">${t("Sorte")} <strong>${luck} / ${luckDie}</strong> · ${luckDie<=luck?t("Sucesso"):t("Falha")}</div>`:''}${!defectPending&&!pending&&success?(isShotgun(data)&&!data.pelletChild?pelletsCard(data):injuryCard(data)):''}${!defectPending&&!blocked?spreadCard(data):''}${note?`<small class="bh-roll-note">${escape(t(note))}</small>`:''}</article>`;
 }
-export async function postCheck(actor,{title,target,roll,modifiers=[],note='',shot=null,whisper=null}) {
-  const check={title,target,die:roll.total,luck:actor.system.attributes.luck,modifiers,note,shot};
+export async function postCheck(actor,{title,attributeId=null,target,roll,modifiers=[],note='',shot=null,whisper=null}) {
+  const check={title,attributeId,target,die:roll.total,luck:actor.system.attributes.luck,modifiers,note,shot};
   return ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),...(whisper?{whisper}:{}),style:CONST.CHAT_MESSAGE_STYLES.ROLL,rolls:[roll],content:rollCard(check),flags:{boothill:{check}}});
 }
 const resolving=new Set();

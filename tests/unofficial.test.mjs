@@ -40,16 +40,24 @@ test('Charme é opcional, restrito ao mestre e preserva a soma de criação',asy
     input.checked=true;
     await save();
     assert.equal(sheet.attributeLabels.charm,'Charm');
-    assert.equal(Object.keys(sheet.visibleAttributes).length,6);
+    assert.deepEqual(Object.keys(sheet.visibleAttributes),['strength','coordination','observation','charm','stature','luck']);
     let update;
     sheet.actor.update=changes=>{update=changes;};
     sheet.isEditable=true;
     foundry.applications.api.DialogV2={confirm:async()=>true};
     globalThis.ChatMessage={getSpeaker:()=>({})};
+    const messages=[];
     globalThis.Roll=class {
-      async evaluate(){return {total:10,toMessage:async()=>{}};}
+      async evaluate(){return {total:10,toMessage:async({flavor})=>messages.push(flavor)};}
     };
     await CharacterSheet.generate.call(sheet);
+    assert.match(messages[3],/fa-champagne-glasses.*Charm/);
+    const {rollCard,ATTRIBUTE_ICONS}=await import('../scripts/chat.mjs');
+    for(const attributeId of [...Object.keys(sheet.attributeLabels),'intelligence']){
+      const card=rollCard({attributeId,title:'<Test>',target:10,die:4,luck:5});
+      assert.ok(card.includes('fa-'+ATTRIBUTE_ICONS[attributeId]));
+      assert.ok(card.includes('&lt;Test&gt;'));
+    }
     assert.equal(update['system.attributes.charm'],type==='npc'?10:13);
     menu.type.DEFAULT_OPTIONS.actions.reset.call({element:form});
     assert.equal(enabled,true);
