@@ -142,13 +142,12 @@ test('arma marcial usa rapidez, arremesso e ferimento no chat sem gastar o item'
  assert.match(checks[1].title,/Lança/);
  assert.equal(sheet.actor.items.length,1);
 });
-test('arremesso sem treino, distâncias em jardas, limites e Sorte',async()=>{
- const {throwBase,measuredBand,chance,throwScene,penalty}=await import('../scripts/throwing.mjs');
+test('arremesso sem treino, distâncias em jardas, limites de alcance',async()=>{
+ const {throwBase,measuredBand,throwScene,penalty}=await import('../scripts/throwing.mjs');
  const system={short:2,medium:4,long:8};
  assert.equal(throwBase({attributes:{coordination:13},skills:{},trained:{}}),5);
  assert.deepEqual([2,2.1,4,4.1,8,9].map(d=>measuredBand(system,d)),['short','long','long','extreme','extreme',undefined]);
  assert.deepEqual(Object.values(penalty),[0,-2,-5]);
- assert.deepEqual([0,9,12,14,20].map(n=>chance(n,8)),[2,45,60,70,97]);
  const actor={},target={center:{x:200,y:200},document:{}};
  globalThis.canvas={ready:true,scene:{grid:{units:'ft'}},grid:{size:100,measurePath:()=>({distance:12})},tokens:{placeables:[{actor,center:{x:0,y:0}}]}};
  assert.equal(measuredBand(system,throwScene(actor,target).yards),'long');
@@ -178,4 +177,17 @@ test('Item Piles só recebe uma transferência após criar destino válido',asyn
  assert.equal(token.actor.items.size,1);
  await assert.rejects(dropThrown(actor,item,{api}));
  delete globalThis.fromUuid;
+});
+
+test('diálogo de arremesso usa somente alcance e modificador',async()=>{
+ const {throwDialog}=await import('../scripts/throwing.mjs');
+ foundry.applications.api.DialogV2.prompt=async({content,ok})=>{
+   assert.equal(content.match(/<label/g).length,2);
+   assert.match(content,/BOOTHILL.Text.7eee82f2/);
+   assert.match(content,/BOOTHILL.Text.6844e764/);
+   assert.doesNotMatch(content,/ yd|<output|<p>|%/);
+   return ok.callback(null,null,{element:{querySelector:()=>({value:'-1'})}});
+ };
+ const result=await throwDialog({name:'Faca',system:{short:2,medium:4,long:8}},{yards:3});
+ assert.deepEqual(result,{band:'long',modifier:-1});
 });

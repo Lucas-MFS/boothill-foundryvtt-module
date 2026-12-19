@@ -354,7 +354,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       const targets=[...game.user.targets],target=targets[0];
       if(targets.length>1||target?.actor===actor||target?.document?.actor===actor)return ui.notifications.warn(label('Target'));
       const scene=throwScene(actor,target),base=throwBase(actor.system),effect=pendingMeleeModifier(actor);
-      const choice=await throwDialog(item,base,effect,attributes.luck,scene);
+      const choice=await throwDialog(item,scene);
       if(!choice||!throwBands(item.system).includes(choice.band)||!Number.isInteger(choice.modifier)||!actor.items.get(item.id))return;
       const roll=await new Roll('1d20').evaluate();
       const check={title:item.name+' · '+label('Throw')+' · '+label(choice.band),die:roll.total,

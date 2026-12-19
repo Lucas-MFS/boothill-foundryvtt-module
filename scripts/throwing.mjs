@@ -9,9 +9,7 @@ export const limit=(system,band)=>system[{short:'short',long:'medium',extreme:'l
 export function throwBase({attributes,skills,trained}){
   return isWorkTrained('arremesso',skills,trained)?skills.arremesso:Math.ceil(attributes.coordination/3);
 }
-export function chance(target,luck){
-  return target<1?Math.min(20,luck)/4:target>=20?95+Math.min(20,luck)/4:target*5;
-}
+
 export function measuredBand(system,yards){
   return throwBands(system).find(b=>yards<=limit(system,b)+1e-7);
 }
@@ -48,29 +46,18 @@ export async function dropThrown(actor,item,ground){
     throw Error('Item Piles refused transfer');
   }
 }
-export async function throwDialog(item,base,effect,luck,{yards,ground}){
+export async function throwDialog(item,{yards}){
   const system=item.system,bands=throwBands(system);
   if(!bands.length)return ui.notifications.warn(label('Missing')),null;
   const fixed=Number.isFinite(yards);
   const band=fixed?measuredBand(system,yards):bands[0];
-  if(!band)return ui.notifications.warn(label('Beyond')+' ('+yards.toFixed(2)+' yd)'),null;
-  const options=bands.map(k=>'<option value="'+k+'" '+(k===band?'selected':'')+'>'+label(k)+' · '+limit(system,k)+' yd ('+penalty[k]+')</option>').join('');
+  if(!band)return ui.notifications.warn(label('Beyond')+' ('+yards.toFixed(2)+' '+label('Yards')+')'),null;
+  const options=bands.map(k=>'<option value="'+k+'" '+(k===band?'selected':'')+'>'+label(k)+'</option>').join('');
   const read=root=>({band:fixed?band:root.querySelector('[name=band]').value,modifier:Number(root.querySelector('[name=modifier]').value)});
-  const preview=root=>{
-    const choice=read(root),target=base+effect+penalty[choice.band]+choice.modifier;
-    root.querySelector('output').textContent=label('Chance')+' '+target+' / 20 · '+chance(target,luck)+'%';
-  };
   return foundry.applications.api.DialogV2.prompt({
     window:{title:label('Throw')+' · '+item.name},rejectClose:false,
-    content:'<p>'+label('Base')+' '+base+' · '+label('Effect')+' '+effect+' · '+label('Cost')+'</p>'+
-      '<div class="form-group"><label>'+label('Ranges')+(fixed?' ('+yards.toFixed(2)+' yd)':'')+'</label><select name="band" '+(fixed?'disabled':'')+'>'+options+'</select></div>'+
-      '<div class="form-group"><label>'+label('Adjust')+'</label><input type="number" name="modifier" step="1" value="0"></div>'+
-      '<strong><output></output></strong><p class="hint">'+label(ground?'Drop':'Keep')+'</p>',
-    render:(event,dialog)=>{
-      const root=dialog?.element??event.target.element;
-      preview(root);
-      root.addEventListener('input',()=>preview(root));
-    },
+    content:'<div class="form-group"><label for="bh-band">'+game.i18n.localize('BOOTHILL.Text.7eee82f2')+'</label><select id="bh-band" name="band" '+(fixed?'disabled':'')+'>'+options+'</select></div>'+
+      '<div class="form-group"><label for="bh-modifier">'+game.i18n.localize('BOOTHILL.Text.6844e764')+'</label><input id="bh-modifier" type="number" name="modifier" step="1" value="0"></div>',
     ok:{label:label('Throw'),callback:(e,b,d)=>read(d.element)}
   });
 }
