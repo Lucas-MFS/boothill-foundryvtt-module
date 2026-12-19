@@ -11,7 +11,7 @@ import {needsLuck,succeeds} from './rules.mjs';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const ATTRIBUTE_ICONS=Object.freeze({
   strength:'hand-fist',coordination:'crosshairs',observation:'eye',charm:'champagne-glasses',
-  stature:'person',luck:'clover',greed:'coins',bravery:'shield-halved',intelligence:'brain'
+  stature:'person',luck:'clover',greed:'hand-holding-dollar',bravery:'face-angry',intelligence:'brain'
 });
 export function attributeTitle(id,title) {
   const icon=Object.hasOwn(ATTRIBUTE_ICONS,id)?'<i class="fa-solid fa-'+ATTRIBUTE_ICONS[id]+'" aria-hidden="true"></i> ':'';

@@ -21,6 +21,33 @@ test('modelos NPC e personagem são independentes e NPC compartilha saúde e com
  globalThis.game={user:{isGM:true}};
  const sheet=new CharacterSheet();sheet.actor={getFlag:()=>undefined,type:'npc',system:{attributes:Object.fromEntries(Object.keys(NPC_ATTRIBUTES).map(id=>[id,5])),skills:{},trained:{},health:{points:0,temporary:0,locations:Object.fromEntries(['head','leftShoulder','rightShoulder','leftArm','rightArm','chest','abdomen','leftLeg','rightLeg'].map(id=>[id,{light:0,serious:0}]))},combat:{movement:'still',range:'short'},identity:{ambidextrous:false}},items:[]};
  assert.equal((await sheet._prepareContext({})).extraAttributes.length,2);
+ assert.deepEqual((await sheet._prepareContext({})).extraAttributes.map(a=>a.icon),['hand-holding-dollar','face-angry']);
+ sheet.isEditable=true;
+ game.users=[{isGM:true,id:'gm'},{isGM:false,id:'player'}];
+ game.i18n={localize:key=>key};
+ const messages=[];
+ globalThis.ChatMessage={getSpeaker:()=>({}),create:m=>messages.push(m)};
+ globalThis.CONST={CHAT_MESSAGE_STYLES:{ROLL:5}};
+ globalThis.Roll=class {async evaluate(){return {total:4}}};
+ const button={dataset:{group:'attributes',id:'bravery'}};
+ const check=shiftKey=>CharacterSheet.check.call(sheet,{shiftKey},button);
+ await check(false);
+ assert.equal(messages[0].flags.boothill.check.target,5);
+ foundry.applications.api.DialogV2={prompt:async()=>null};
+ await check(true);
+ assert.equal(messages.length,1);
+ foundry.applications.api.DialogV2.prompt=async({ok,content})=>{
+   assert.equal(content.match(/type="checkbox"/g).length,10);
+   return ok.callback(null,null,{element:{querySelector:selector=>{
+     const id=selector.split('"')[1];
+     return {checked:['avenge','unarmed'].includes(id),value:id==='companions'?9:3};
+   }}});
+ };
+ await check(true);
+ assert.equal(messages[1].flags.boothill.check.target,10);
+ assert.deepEqual(messages[1].whisper,['gm']);
+ assert.match(messages[1].content,/fa-face-angry/);
+ delete game.i18n;
  game.user.isGM=false;assert.equal((await sheet._prepareContext({})).extraAttributes.length,0);
 });
 

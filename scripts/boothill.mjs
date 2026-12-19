@@ -25,6 +25,34 @@ import {ATTRIBUTES,NPC_ATTRIBUTES,SKILLS,generatedNpcScore,generatedScore,creati
 import {WeaponData,WeaponSheet} from './weapon.mjs';
 import {weaponSummary} from './weapon-rules.mjs';
 import {LOCATIONS,SHOTS,MOVEMENTS,movementDistances,rapidity,handsRequired,canHold,healthSummary,shotTarget} from './combat-rules.mjs';
+const braveryFactors={
+  avenge:2, ally:2, property:1, drunk:1, companions:1, wounded:-1, outnumbered:-1, enemy:-2, animal:-2, unarmed:-4, strange:-4
+};
+async function braveryPrompt() {
+  const label=id=>game.i18n.localize('BOOTHILL.Bravery.'+id);
+  const rows=Object.entries(braveryFactors).map(([id,value])=>{
+    const count=id==='companions';
+    const field=count
+      ? '<select name="companions">'+[0,1,2,3,4].map(n=>'<option>'+n+'</option>').join('')+'</select>'
+      : '<input type="checkbox" name="'+id+'">';
+    const prefix=count?'':(value>0?'+':'')+value+' ';
+    return '<div class="form-group"><label for="bh-bravery-'+id+'">'+prefix+label(id)+'</label>'+field.replace('name=', 'id="bh-bravery-'+id+'" name=')+'</div>';
+  });
+  return foundry.applications.api.DialogV2.prompt({
+    window:{title:label('title')},position:{width:510},rejectClose:false,
+    content:'<fieldset>'+rows.join('')+'</fieldset><div class="form-group"><label for="bh-bravery-manual">'+t("Modificador")+'</label><input id="bh-bravery-manual" name="modifier" type="number" step="1" value="0"></div>',
+    ok:{label:t("Confirmar"),callback:(event,button,dialog)=>{
+      const field=id=>dialog.element.querySelector('[name="'+id+'"]');
+      const entries=[];
+      for(const [id,score] of Object.entries(braveryFactors)){
+        const value=id==='companions'?Math.min(4,Math.max(0,Math.trunc(Number(field(id).value)))):field(id).checked?score:0;
+        if(value) entries.push([label(id),value]);
+      }
+      entries.push([t("Juiz"),Number(field('modifier').value)]);
+      return entries;
+    }}
+  });
+}
 async function judgeModifier(event,title) {
   if(!event.shiftKey) return 0;
   return foundry.applications.api.DialogV2.prompt({window:{title},content:`<label>${t("Modificador")} <input name="modifier" type="number" step="1" value="0"></label>`,ok:{label:t("Confirmar"),callback:(e,b,d)=>Number(d.element.querySelector('[name="modifier"]').value)},rejectClose:false});
@@ -141,7 +169,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const totalWeight=gear.reduce((n,i)=>n+i.quantity*i.weight,0);
     const mount=await this.mountContext();
     const ranges={close:t("Próximo (até 2 m)"),short:t("Curto"),long:t("Longo"),extreme:t("Extremo")};
-    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
+    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],icon:ATTRIBUTE_ICONS[id],value:attributes[id]})):[],gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} m`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
   }
   async mountContext() {
     const link=this.actor.system.mount;
@@ -379,13 +407,16 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     if(secret&&!game.user.isGM) return;
     let target=this.actor.system[group][id];
     if(group==='skills'&&!isWorkTrained(id,this.actor.system.skills,this.actor.system.trained)) return ui.notifications.warn(t("Perícia não treinada."));
-    const modifier=await judgeModifier(event,t("Modificador"));
-    if(modifier===null||modifier===undefined||!Number.isInteger(modifier)) return;
+    const adjustments=secret&&id==='bravery'&&event.shiftKey
+      ? await braveryPrompt()
+      : [[t("Juiz"),await judgeModifier(event,t("Modificador"))]];
+    if(!Array.isArray(adjustments)||!adjustments.every(([,value])=>Number.isInteger(value))) return;
+    const modifier=adjustments.reduce((sum,[,value])=>sum+value,0);
     const effect=pendingMeleeModifier(this.actor);
     target+=modifier+effect;
     const roll=await new Roll('1d20').evaluate();
     await consumeMeleeModifier(this.actor);
-    await postCheck(this.actor,{attributeId:group==='attributes'?id:null,title:group==='attributes'?this.attributeLabels[id]:skill.label,target,roll,modifiers:[[t("Efeito de briga"),effect],[t("Juiz"),modifier]],...(secret?{whisper:game.users.filter(u=>u.isGM).map(u=>u.id)}:{})});
+    await postCheck(this.actor,{attributeId:group==='attributes'?id:null,title:group==='attributes'?this.attributeLabels[id]:skill.label,target,roll,modifiers:[[t("Efeito de briga"),effect],...adjustments],...(secret?{whisper:game.users.filter(u=>u.isGM).map(u=>u.id)}:{})});
   }
 }
 export const HORSE_ATTRIBUTES=localized({strength:'Força',coordination:'Coordenação',intelligence:'Inteligência',luck:'Sorte'});
