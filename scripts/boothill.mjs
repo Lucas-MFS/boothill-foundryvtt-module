@@ -1,4 +1,4 @@
-import {throwScene,throwBase,throwDialog,dropThrown,penalty} from './throwing.mjs';
+import {targetDistance,firearmBand,throwScene,throwBase,throwDialog,dropThrown,penalty} from './throwing.mjs';
 import {registerLoot} from './corpse-loot.mjs';
 import {charmEnabled,registerUnofficial} from './unofficial.mjs';
 import {registerTheme} from './sheet-theme.mjs';
@@ -130,7 +130,10 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       if(input.dataset.documentItem==='true') await this.actor.items.get(id)?.update({[`system.${field}`]:value});
       else await this.actor.update({'system.inventory':this.actor.system.inventory.map(i=>i.id===id?{...i,[field]:value}:i)});
     });
-    for(const select of this.element.querySelectorAll('[data-weapon-range]')) select.addEventListener('change',()=>this.actor.update({'system.combat.range':select.value}));
+    this.refreshFirearmRanges();
+    for(const select of this.element.querySelectorAll('[data-weapon-range]')) select.addEventListener('change',()=>{
+      if(!select.disabled)this.actor.update({'system.combat.range':select.value});
+    });
     for(const select of this.element.querySelectorAll('[data-weapon-ammunition]')) select.addEventListener('change',()=>this.actor.items.get(select.dataset.weaponAmmunition)?.update({'system.ammunitionId':select.value}));
     this._ammoChanges??={};
     this._saveAmmo??=foundry.utils.debounce(async()=>{
@@ -222,11 +225,38 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
   heldWeapons() {
     return this.actor.items.filter(i=>i.type==='weapon'&&i.system.equipped).sort((a,b)=>Number(b.id===this.actor.system.combat.primaryWeapon)-Number(a.id===this.actor.system.combat.primaryWeapon)||a.sort-b.sort||a.id.localeCompare(b.id));
   }
-  chanceFor(item,mode) {
+  firearmDistance(){
+    const targets=[...(game.user.targets??[])];
+    return targets.length===1?targetDistance(this.actor,targets[0]):null;
+  }
+  refreshFirearmRanges(){
+    const distance=this.firearmDistance();
+    const {combat,health,attributes}=this.actor.system;
+    const unconscious=healthSummary(health,attributes.strength).unconscious;
+    for(const select of this.element.querySelectorAll('[data-weapon-range]')){
+      const item=this.actor.items.get(select.dataset.weaponRange);
+      if(!item)continue;
+      const band=firearmBand(item.system,distance,combat.range);
+      select.querySelector('option[value="beyond"]')?.remove();
+      if(band==='beyond')select.add(new Option(game.i18n.localize('BOOTHILL.Martial.Beyond'),'beyond'));
+      select.value=band;
+      select.disabled=Number.isFinite(distance)||!this.isEditable;
+    }
+    for(const button of this.element.querySelectorAll('button[data-action="shoot"]')){
+      const item=this.actor.items.get(button.dataset.id);
+      if(!item)continue;
+      const chance=this.chanceFor(item,button.dataset.mode,distance);
+      button.querySelector('strong').textContent=chance?.total??'—';
+      button.disabled=!this.isEditable||!chance||unconscious||item.system.ammo<=0;
+    }
+  }
+  chanceFor(item,mode,distance=this.firearmDistance()) {
+    const range=firearmBand(item.system,distance,this.actor.system.combat.range);
+    if(range==='beyond')return null;
     const held=this.heldWeapons(),index=held.findIndex(i=>i.id===item.id),{attributes,skills,identity,combat,health}=this.actor.system;
     if(combat.movement==='dodge'||index<0||held.reduce((n,i)=>n+handsRequired(i.system),0)>2) return null;
-    const result=shotTarget({coordination:attributes.coordination,skill:skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],mode,weapon:item.system,secondary:index===1,dual:held.length===2&&combat.dualFire,ambidextrous:identity.ambidextrous,woundPenalty:healthSummary(health,attributes.strength).penalty,range:combat.range,movementPenalty:['run','trot'].includes(combat.movement)?-2:combat.movement==='gallop'?-4:0});
-    return result?{...result,effect:pendingMeleeModifier(this.actor),total:result.total+pendingMeleeModifier(this.actor)}:null;
+    const result=shotTarget({coordination:attributes.coordination,skill:skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],mode,weapon:item.system,secondary:index===1,dual:held.length===2&&combat.dualFire,ambidextrous:identity.ambidextrous,woundPenalty:healthSummary(health,attributes.strength).penalty,range,movementPenalty:['run','trot'].includes(combat.movement)?-2:combat.movement==='gallop'?-4:0});
+    return result?{...result,range,effect:pendingMeleeModifier(this.actor),total:result.total+pendingMeleeModifier(this.actor)}:null;
   }
   static async toggleSkillDetails(event,button) {
     const id=button.dataset.id;
@@ -311,17 +341,23 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       const item=this.actor.items.get(button.dataset.id),mode=button.dataset.mode;
       if(item?.type!=='weapon'||!Object.hasOwn(SHOTS,mode)) return;
       if(healthSummary(this.actor.system.health,this.actor.system.attributes.strength).unconscious) return ui.notifications.warn(t("O personagem atingiu o limite de ferimentos e está desmaiado."));
-      const chance=this.chanceFor(item,mode);
+      const targets=[...game.user.targets];
+      if(targets.length>1)return ui.notifications.warn(t('Marque apenas um alvo.'));
+      const distance=this.firearmDistance();
+      if(firearmBand(item.system,distance,this.actor.system.combat.range)==='beyond')return ui.notifications.warn(game.i18n.localize('BOOTHILL.Martial.Beyond'));
+      const chance=this.chanceFor(item,mode,distance);
       if(!chance) return ui.notifications.warn(t("Empunhadura inválida ou tipo de tiro indisponível para esta arma."));
       if(item.system.malfunction) return ui.notifications.warn(t("A arma precisa ser destravada ou limpa pela ficha do item."));
       if(!item.system.ammo) return ui.notifications.warn(t("A arma está descarregada."));
-      const targets=[...game.user.targets];
-      if(targets.length>1) return ui.notifications.warn(t('Marque apenas um alvo.'));
       const targetToken=targets[0]?.document??null;
       const adjustments=await promptShootingModifiers(event,`${SHOTS[mode].label} — ${item.name}`,{actor:targetToken?.actor});
       if(!adjustments) return;
       if(!item.system.ammo||!item.system.equipped) return;
-      const current=this.chanceFor(item,mode);
+      const updated=[...game.user.targets];
+      if(updated.length!==targets.length||updated[0]!==targets[0])return ui.notifications.warn(t('Marque apenas um alvo.'));
+      const currentDistance=this.firearmDistance();
+      if(firearmBand(item.system,currentDistance,this.actor.system.combat.range)==='beyond')return ui.notifications.warn(game.i18n.localize('BOOTHILL.Martial.Beyond'));
+      const current=this.chanceFor(item,mode,currentDistance);
       if(!current||healthSummary(this.actor.system.health,this.actor.system.attributes.strength).unconscious) return;
       const ammoBefore=item.system.ammo;
       const target=current.total+adjustments.total,roll=await new Roll('1d20').evaluate();
@@ -330,7 +366,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
       if(roll.total!==20) await playWeaponSound(item.system);
       await postCheck(this.actor,{title:`${item.name} · ${SHOTS[mode].label}`,target,roll,
         modifiers:[[t("Perícia"),current.training],[t("Duas armas"),current.twoWeapons],[t("Mão inábil"),current.offhand],[t("Ferimentos"),current.woundPenalty],[t("Alcance"),current.distance],[t("Dispersão"),current.spread],[t("Movimento"),current.movementPenalty],[t("Efeito de briga"),current.effect],...adjustments.entries],
-        shot:{targetTokenUuid:targetToken?.uuid??null,img:item.img,weaponName:item.name,audio:shotAudio(item.system),weaponUuid:item.uuid,actorUuid:this.actor.uuid,ammoBefore,model:item.system.model,mode,range:this.actor.system.combat.range,skill:this.actor.system.skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],wound:item.system.wound},note:''});
+        shot:{targetTokenUuid:targetToken?.uuid??null,img:item.img,weaponName:item.name,audio:shotAudio(item.system),weaponUuid:item.uuid,actorUuid:this.actor.uuid,ammoBefore,model:item.system.model,mode,range:current.range,skill:this.actor.system.skills[weaponSummary(item.system).skill==='Rifle'?'rifle':'pistola'],wound:item.system.wound},note:''});
     } finally {this._firing=false;}
   }
   rapidityFor(item) {
@@ -607,4 +643,24 @@ Hooks.on('updateActor',async actor=>{
   const mount=await sheet.mountContext();
   if(mount?.sourceUuid===actor.uuid) sheet.render();
  }
+});
+
+let rangeRefresh;
+function refreshOpenArmaments(){
+  clearTimeout(rangeRefresh);
+  rangeRefresh=setTimeout(()=>{
+    for(const app of foundry.applications.instances.values()){
+      if(app instanceof CharacterSheet&&app.rendered)app.refreshFirearmRanges();
+    }
+  },50);
+}
+Hooks.on('targetToken',user=>{if(user.id===game.user.id)refreshOpenArmaments();});
+for(const hook of ['controlToken','createToken','deleteToken','canvasReady','moveToken'])Hooks.on(hook,refreshOpenArmaments);
+Hooks.on('updateToken',async(token,changes,options)=>{
+  if(!['x','y','width','height'].some(k=>k in changes))return;
+  refreshOpenArmaments();
+  if(options?.animation?.name){
+    await globalThis.foundry.canvas?.animation?.CanvasAnimation?.getAnimation?.(options.animation.name)?.promise;
+    refreshOpenArmaments();
+  }
 });

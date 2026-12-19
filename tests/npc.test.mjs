@@ -191,3 +191,42 @@ test('diálogo de arremesso usa somente alcance e modificador',async()=>{
  const result=await throwDialog({name:'Faca',system:{short:2,medium:4,long:8}},{distance:3});
  assert.deepEqual(result,{band:'long',modifier:-1});
 });
+test('alcances em cada limite, inclusive distância mínima e máxima',async()=>{
+ const {firearmBand}=await import('../scripts/throwing.mjs');
+ const w={short:10,long:20,extreme:55};
+ assert.deepEqual([2,2.1,10,10.1,20,20.1,55,55.1,null].map(d=>firearmBand(w,d,'long')),
+   ['close','short','short','long','long','extreme','extreme','beyond','long']);
+});
+test('distância automática por arma, alcance salvo no chat e bloqueio antes de gastar munição',async()=>{
+ const {CharacterSheet}=await import('../scripts/boothill.mjs');
+ const sheet=new CharacterSheet();
+ sheet.submit=async()=>{};
+ sheet.isEditable=true;
+ const gun={id:'gun',type:'weapon',name:'Revólver',system:{equipped:true,model:'singleAction',short:10,long:20,extreme:55,ammo:6,capacity:6,roundsPerLoad:3,turnsPerLoad:1},update:async data=>{gun.system.ammo=data['system.ammo'];}};
+ const second={...gun,id:'second',system:{...gun.system,short:5,long:10,extreme:20}};
+ const items=[gun,second];
+ items.get=id=>items.find(i=>i.id===id);
+ sheet.actor={type:'character',getFlag:()=>undefined,items,system:{attributes:{coordination:10,luck:5,strength:10},skills:{pistola:2},identity:{ambidextrous:true},combat:{primaryWeapon:'gun',range:'short',movement:'still'},health:{locations:{},points:0,temporary:0}}};
+ let distance=15;
+ globalThis.canvas={ready:true,scene:{grid:{units:'m'}},grid:{measurePath:()=>({distance})},tokens:{placeables:[{actor:sheet.actor,center:{x:0,y:0}}]}};
+ globalThis.ui={notifications:{warn:()=>{}}};
+ const target={center:{x:1,y:1},document:{uuid:'Token.target'}};
+ game.user.targets=new Set([target]);
+ assert.equal(sheet.chanceFor(gun,'aimed').total,10);
+ assert.equal(sheet.chanceFor(second,'aimed').total,7);
+ const checks=[];
+ globalThis.ChatMessage={getSpeaker:()=>({}),create:m=>checks.push(m.flags.boothill.check)};
+ globalThis.Roll=class{async evaluate(){return {total:20}}};
+ const fire=()=>CharacterSheet.shoot.call(sheet,{}, {dataset:{id:'gun',mode:'aimed'}});
+ await fire();
+ assert.equal(checks[0].shot.range,'long');
+ assert.equal(checks[0].shot.targetTokenUuid,'Token.target');
+ assert.equal(gun.system.ammo,5);
+ distance=56;
+ await fire();
+ assert.equal(checks.length,1);
+ assert.equal(gun.system.ammo,5);
+ game.user.targets.clear();
+ assert.equal(sheet.chanceFor(gun,'aimed').range,'short');
+ delete globalThis.canvas;
+});

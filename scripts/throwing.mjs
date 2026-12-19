@@ -14,20 +14,32 @@ export function throwBase({attributes,skills,trained}){
 export function measuredBand(system,distance){
   return throwBands(system).find(b=>distance<=limit(system,b)+1e-7);
 }
-export function throwScene(actor,target){
+export function targetDistance(actor,target){
   const c=globalThis.canvas;
-  if(!target||!c?.ready)return {};
+  if(!target||!c?.ready)return null;
   const tokens=c.tokens.placeables.filter(t=>t.actor===actor);
   const selected=tokens.filter(t=>t.controlled);
   const source=actor.token?.object??(selected.length===1?selected[0]:tokens.length===1?tokens[0]:null);
   const factor=sceneDistanceFactor(c.scene.grid.units);
   const distance=source&&factor?c.grid.measurePath([source.center,target.center]).distance:NaN;
+  return Number.isFinite(distance)?distance*factor:null;
+}
+export function firearmBand(system,distance,manual){
+  if(!Number.isFinite(distance))return manual;
+  if(distance>system.extreme+1e-7)return 'beyond';
+  if(distance<=2+1e-7)return 'close';
+  if(distance<=system.short+1e-7)return 'short';
+  return distance<=system.long+1e-7?'long':'extreme';
+}
+export function throwScene(actor,target){
+  const c=globalThis.canvas;
+  if(!target||!c?.ready)return {};
   const size=c.grid.size;
   const position={x:Math.round(target.center.x-size/2),y:Math.round(target.center.y-size/2)};
   const api=game.itempiles?.API;
   const ground=api?.createItemPile&&api.transferItems&&game.users.some(u=>u.active&&u.isGM)
     ?{api,position,sceneId:c.scene.id,elevation:target.document.elevation??0}:null;
-  return {ground,distance:Number.isFinite(distance)?distance*factor:null};
+  return {ground,distance:targetDistance(actor,target)};
 }
 export async function dropThrown(actor,item,ground){
   const {api,position,sceneId,elevation}=ground;
