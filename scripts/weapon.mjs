@@ -2,7 +2,7 @@ import {t,distanceUnit} from './localization.mjs';
 import {reloadWithReserve} from './ammunition-rules.mjs';
 import {reportReload} from './reload-chat.mjs';
 import {playReloadSound} from './weapon-audio.mjs';
-import {WeaponAudioConfig} from './weapon-audio-config.mjs';
+import {syncAudioButton} from './weapon-audio-config.mjs';
 import {WEAPON_MODELS,weaponSummary} from './weapon-rules.mjs';
 import {handsRequired} from './combat-rules.mjs';
 
@@ -31,20 +31,17 @@ export class WeaponSheet extends foundry.applications.api.HandlebarsApplicationM
   static PARTS={main:{template:'systems/boothill/templates/weapon.hbs',scrollable:['.bh-body']}};
   async _onRender(context,options) {
     await super._onRender(context,options);
-    const header=this.element.querySelector('.window-header');
-    if(!header||header.querySelector('[data-bh-weapon-audio]')) return;
-    const button=document.createElement('button');button.type='button';button.className='header-control icon fa-solid fa-volume-high';button.dataset.bhWeaponAudio='';button.title=t("Configurar som do disparo");button.setAttribute('aria-label',t("Configurar som do disparo"));
-    button.addEventListener('click',event=>{event.stopPropagation();new WeaponAudioConfig(this.document).render({force:true});});
-    header.insertBefore(button,header.querySelector('[data-action="close"]'));
+    syncAudioButton(this);
   }
   async _prepareContext(options) {
-    return {...await super._prepareContext(options),unit:distanceUnit(),item:this.document,system:this.document.system,editable:this.isEditable,
+    return {...await super._prepareContext(options),unit:distanceUnit(),item:this.document,system:this.document.system,isGM:game.user.isGM,editable:this.isEditable,
       models:Object.entries(WEAPON_MODELS).map(([id,m])=>({id,label:m.label,selected:id===this.document.system.model})),
       grips:[{id:1,label:t("Uma mão"),selected:handsRequired(this.document.system)===1},{id:2,label:t("Duas mãos"),selected:handsRequired(this.document.system)===2}].filter(g=>!['rifle','shotgun','bow'].includes(WEAPON_MODELS[this.document.system.model].category)||g.id===2),
       ...weaponSummary(this.document.system)};
   }
   _processFormData(event,form,formData) {
     const data=super._processFormData(event,form,formData);
+    if(!game.user.isGM||!data.system.model)data.system.model=this.document.system.model;
     if(data.system.model!==this.document.system.model) {
       const {label,category,...defaults}=WEAPON_MODELS[data.system.model];
       Object.assign(data.system,defaults,{reloadProgress:0});

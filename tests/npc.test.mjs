@@ -10,10 +10,28 @@ test('modelos NPC e personagem são independentes e NPC compartilha saúde e com
  class Field {constructor(options={}){this.options=options;}}
  class Schema extends Field {constructor(fields){super();this.fields=fields;}}
  class Sheet {async _prepareContext(){return {};}}
- const hooks={};globalThis.Hooks={once:(name,fn)=>hooks[name]=fn,on:()=>{}};
+ const hooks={};globalThis.Hooks={once:(name,fn)=>hooks[name]=fn,on:(name,fn)=>{if(name==='preUpdateItem')hooks[name]=fn;}};
  globalThis.foundry={abstract:{TypeDataModel:class{}},data:{fields:{SchemaField:Schema,NumberField:Field,StringField:Field,BooleanField:Field,ArrayField:Field}},applications:{api:{ApplicationV2:Sheet,HandlebarsApplicationMixin:Base=>Base},sheets:{ActorSheetV2:Sheet,ItemSheetV2:Sheet},apps:{DocumentSheetConfig:{registerSheet:()=>{}}}}};
  globalThis.CONFIG={Actor:{dataModels:{}},Item:{dataModels:{}}};globalThis.Actor=class{};globalThis.Item=class{};
  const {CharacterSheet}=await import('../scripts/boothill.mjs');hooks.init();
+ const {inventoryCapacity}=await import('../scripts/boothill.mjs');
+ const load={attributes:{strength:12},carryCapacity:0};
+ assert.equal(inventoryCapacity(load),12);
+ load.attributes.strength=14;
+ assert.equal(inventoryCapacity(load),14);
+ assert.equal(inventoryCapacity({...load,carryCapacity:9}),9);
+ assert.equal(inventoryCapacity({...load,manualCapacity:true}),0);
+ globalThis.game={user:{isGM:false}};
+ foundry.utils={expandObject:data=>data};
+ for(const [type,key] of Object.entries({weapon:'model',equipment:'kind',ammunition:'ammoKind'})){
+   const item={type,system:{[key]:'original'}};
+   game.user.isGM=false;
+   assert.equal(hooks.preUpdateItem(item,{system:{[key]:'changed'}}),false);
+   assert.equal(hooks.preUpdateItem(item,{system:{[key]:'original',weight:1}}),undefined);
+   game.user.isGM=true;
+   assert.equal(hooks.preUpdateItem(item,{system:{[key]:'changed'}}),undefined);
+ }
+ delete foundry.utils;
  const pc=CONFIG.Actor.dataModels.character.defineSchema(),npc=CONFIG.Actor.dataModels.npc.defineSchema();
  assert.equal('greed' in pc.attributes.fields,false);assert.equal('greed' in npc.attributes.fields,true);
  assert.ok(npc.inventory);assert.ok(npc.carryCapacity);assert.equal('player' in npc.identity.fields,false);
@@ -354,4 +372,18 @@ test('detonação respeita revisão, alcance e resolução única pelo mestre',a
  assert.equal(cards.length,1);
  assert.equal(cards[0].flags.boothill.check.target,12);
  delete globalThis.canvas;delete globalThis.fromUuid;
+});
+
+test('som do explosivo usa só um arquivo e preserva o volume zero',async()=>{
+ const {WeaponAudioConfig}=await import('../scripts/weapon-audio-config.mjs');
+ let saved;
+ const modal=new WeaponAudioConfig({type:'equipment',system:{kind:'explosive',sound:'old.ogg'},isOwner:true,update:data=>saved=data});
+ const context=await modal._prepareContext();
+ assert.equal(context.src,'old.ogg');
+ assert.equal(context.volume,70);
+ assert.equal(context.explosion,true);
+ modal.close=()=>{};
+ modal.values=kind=>{assert.equal(kind,undefined);return {src:'new.ogg',volume:0};};
+ await WeaponAudioConfig.save.call(modal);
+ assert.deepEqual(saved,{'system.sound':'new.ogg','system.soundVolume':0});
 });

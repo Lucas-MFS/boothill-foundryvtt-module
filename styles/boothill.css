@@ -220,7 +220,11 @@
 .boothill .bh-weapon-details .bh-shot-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
 .boothill .bh-inventory td:first-child,.boothill .bh-inventory th:first-child {width:46px;text-align:center;}
 .boothill .bh-inventory td:first-child img {display:block;margin:auto;}
-.boothill .bh-inventory td:last-child,.boothill .bh-inventory th:last-child {width:60px;}
+.boothill .bh-inventory table {table-layout:fixed;}
+.boothill .bh-inventory :is(td,th):nth-child(3) {width:54px;text-align:center;}
+.boothill .bh-inventory :is(td,th):nth-child(4) {width:67px;text-align:center;}
+.boothill .bh-inventory :is(td,th):last-child {width:34px;text-align:center;}
+.boothill .bh-inventory td .bh-roll-name {max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;text-align:left;}
 .boothill .bh-inventory td input {width:100%;text-align:center;}
 .boothill .bh-weapon-details[hidden] {display:none;}
 .boothill .bh-weapon-details td {padding:0;}
@@ -309,7 +313,7 @@ select[data-bh-pellets-count] option {
 .boothill .bh-sheet-column > .bh-section,.boothill .bh-sheet-column > .bh-creation {float:none;width:auto;margin:0;display:block;}
 .boothill .bh-inventory table {margin-bottom:3px;}
 .boothill .bh-load {margin:3px 0 8px;}
-.boothill .bh-add-gear {grid-template-columns:40px 1fr 55px 28px;align-items:center;}
+.boothill .bh-add-gear {grid-template-columns:1fr 49px 62px 28px;align-items:center;}
 .boothill .bh-add-gear button {width:28px;height:28px;min-height:28px;padding:0;border:1px solid var(--bh-rule);border-radius:6px;background:#f6f3ec;color:var(--bh-ink);}
 .boothill .bh-movement-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bh-rule);}
 .boothill .bh-movement-heading h3 {margin:0;padding:0;border:0;}
@@ -415,9 +419,8 @@ select[data-bh-pellets-count] option {
 .boothill .bh-audio-actions {display:flex;gap:7px;}
 .boothill .bh-audio-config button {min-height:28px;border:1px solid var(--bh-rule);border-radius:4px;background:#f6f3ec;color:var(--bh-ink);font:11px Arial,sans-serif;}
 .boothill .bh-audio-config input[type=range] {width:100%;}
-.boothill .bh-inventory td:nth-child(2) > .bh-remove-gear,
+.boothill .bh-inventory td:last-child > .bh-remove-gear,
 .boothill .bh-armament-table td:first-child > .bh-remove-gear {float:right;width:24px;height:26px;margin:0 0 0 4px;opacity:.65;}
-.boothill .bh-inventory td:nth-child(2) > .bh-roll-name,
 .boothill .bh-armament-table td:first-child > .bh-inventory-name {display:inline-flex;max-width:calc(100% - 30px);}
 .boothill .bh-inventory .bh-remove-gear:hover,
 .boothill .bh-armament-table .bh-remove-gear:hover {opacity:1;color:#823b2d;background:rgba(90,55,30,.08);border-radius:4px;}

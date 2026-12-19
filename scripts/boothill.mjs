@@ -72,7 +72,7 @@ class CharacterData extends foundry.abstract.TypeDataModel {
     }),{initial:[]});
     const health=new SchemaField({wounds,mortal:new BooleanField({initial:false}),mortalLocation:new StringField({initial:''}),points:level(),temporary:level(),locations:new SchemaField(Object.fromEntries(Object.keys(LOCATIONS).map(id=>[id,new SchemaField({light:level(),serious:level()})])))});
     const combat=new SchemaField({stronger:new BooleanField({initial:false}),bladeReady:new BooleanField({initial:false}),movement:new StringField({initial:'still',choices:Object.keys(MOVEMENTS)}),movementRound:new NumberField({nullable:true,initial:null}),movementCombat:new StringField({initial:''}),primaryWeapon:new StringField({initial:''}),dualFire:new BooleanField({initial:true}),range:new StringField({initial:'short',choices:['close','short','long','extreme']})});
-    return {mount:new SchemaField({uuid:new StringField({initial:''}),tokenUuid:new StringField({initial:''}),mounted:new BooleanField({initial:false})}),health,combat,money:new NumberField({required:true,nullable:false,min:0,initial:0}),inventory:new ArrayField(new SchemaField({id:new StringField(),name:new StringField(),quantity:new NumberField({min:1,integer:true,initial:1}),weight:new NumberField({min:0,initial:0})}),{initial:[]}),carryCapacity:new NumberField({min:0,initial:0}),identity:new SchemaField({player:new StringField({initial:''}),age:level(),xp:level(),ambidextrous:new BooleanField({initial:false})}),attributes:new SchemaField(Object.fromEntries([...Object.keys(ATTRIBUTES),'charm'].map(id=>[id,level()]))),skills:new SchemaField(Object.fromEntries(SKILLS.map(s=>[s.id,level()]))),trained:new SchemaField(Object.fromEntries(SKILLS.filter(s=>s.kind==='work').map(s=>[s.id,new BooleanField({nullable:true,initial:null})])))};
+    return {mount:new SchemaField({uuid:new StringField({initial:''}),tokenUuid:new StringField({initial:''}),mounted:new BooleanField({initial:false})}),health,combat,money:new NumberField({required:true,nullable:false,min:0,initial:0}),inventory:new ArrayField(new SchemaField({id:new StringField(),name:new StringField(),quantity:new NumberField({min:1,integer:true,initial:1}),weight:new NumberField({min:0,initial:0})}),{initial:[]}),manualCapacity:new BooleanField({initial:false}),carryCapacity:new NumberField({min:0,initial:0}),identity:new SchemaField({player:new StringField({initial:''}),age:level(),xp:level(),ambidextrous:new BooleanField({initial:false})}),attributes:new SchemaField(Object.fromEntries([...Object.keys(ATTRIBUTES),'charm'].map(id=>[id,level()]))),skills:new SchemaField(Object.fromEntries(SKILLS.map(s=>[s.id,level()]))),trained:new SchemaField(Object.fromEntries(SKILLS.filter(s=>s.kind==='work').map(s=>[s.id,new BooleanField({nullable:true,initial:null})])))};
   }
 }
 class NpcData extends CharacterData {
@@ -82,6 +82,9 @@ class NpcData extends CharacterData {
     schema.identity=new SchemaField({ambidextrous:new BooleanField({initial:false})});
     return schema;
   }
+}
+export function inventoryCapacity(system){
+  return system.manualCapacity||system.carryCapacity>0?system.carryCapacity:system.attributes.strength;
 }
 export class CharacterSheet extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2) {
   get isNpc() {return this.actor.type==='npc';}
@@ -102,7 +105,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     this._experienceWindow??=new ExperienceWindow(this.actor);
     this._experienceWindow.render({force:true});
   }
-  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{createEquipment,useEquipment,weeklyRest:CharacterSheet.weeklyRest,spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,throwMartial:CharacterSheet.throwMartial,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
+  static DEFAULT_OPTIONS={classes:['boothill'],tag:'form',position:{width:912,height:960},form:{submitOnChange:true,closeOnSubmit:false},actions:{createEquipment,useEquipment,weeklyRest:CharacterSheet.weeklyRest,spendXp:CharacterSheet.spendXp,chooseMount:CharacterSheet.chooseMount,toggleMount:CharacterSheet.toggleMount,removeMount:CharacterSheet.removeMount,chooseMountToken:CharacterSheet.chooseMountToken,check:CharacterSheet.check,generate:CharacterSheet.generate,generateSkill:CharacterSheet.generateSkill,toggleSkills:CharacterSheet.toggleSkills,openWeapon:CharacterSheet.openWeapon,toggleWeapon:CharacterSheet.toggleWeapon,createWeapon:CharacterSheet.createWeapon,shoot:CharacterSheet.shoot,swapHands:CharacterSheet.swapHands,reloadWeapon:CharacterSheet.reloadWeapon,reportRapidity:CharacterSheet.reportRapidity,toggleDetails:CharacterSheet.toggleDetails,toggleSkillDetails:CharacterSheet.toggleSkillDetails,movementTab:CharacterSheet.movementTab,move:CharacterSheet.move,clearMovement:CharacterSheet.clearMovement,editGear:CharacterSheet.editGear,addGear:CharacterSheet.addGear,removeGear:CharacterSheet.removeGear,toggleMortal:CharacterSheet.toggleMortal,throwMartial:CharacterSheet.throwMartial,melee:attackMelee,clearMelee:CharacterSheet.clearMelee}};
   static PARTS={main:{template:'systems/boothill/templates/character.hbs',scrollable:['.bh-body']}};
   async _onRender(context,options) {
     await super._onRender(context,options);
@@ -111,6 +114,13 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     mountLink?.addEventListener('keydown',event=>{if(event.key==='Enter') this.openMount();});
     if(!this.isEditable) return;
     enablePileDrag(this.element,this.actor);
+    this.element.querySelector('[data-carry-capacity]')?.addEventListener('change',async event=>{
+      const input=event.currentTarget;
+      if(!input.validity.valid)return;
+      const automatic=input.value==='';
+      await this.actor.update({'system.carryCapacity':automatic?0:input.valueAsNumber,'system.manualCapacity':!automatic});
+      if(automatic)input.value=this.actor.system.attributes.strength;
+    });
     if(['character','npc'].includes(this.actor.type)) {
       this.element.addEventListener('dragover',event=>event.preventDefault());
       this.element.addEventListener('drop',async event=>{
@@ -174,7 +184,7 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     const totalWeight=gear.reduce((n,i)=>n+i.quantity*i.weight,0);
     const mount=await this.mountContext();
     const ranges={close:distanceText("Próximo (até 2 m)"),short:t("Curto"),long:t("Longo"),extreme:t("Extremo")};
-    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],icon:ATTRIBUTE_ICONS[id],value:attributes[id]})):[],equipment:equipmentRows(this.actor),gear,totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} ${distanceUnit()}`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} ${distanceUnit()}`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,martialItems:this.actor.items.filter(i=>i.type==='martial').map(i=>({id:i.id,img:i.img,name:i.name,system:i.system,rapidity:this.rapidityFor(i).total})),hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
+    return {...context,mount,mountedTab:this._movementTab==='mounted',meleeEffect:pendingMeleeModifier(this.actor),meleeHolds:(this.actor.getFlag('boothill','meleeState')?.holds??[]).map(h=>HOLDS[h.kind]).join(' · '),outgoingHold:this.actor.getFlag('boothill','meleeState')?.outgoing,isNpc:this.isNpc,canGenerate:!this.isNpc||game.user.isGM,extraAttributes:this.isNpc&&game.user.isGM?['greed','bravery'].map(id=>({id,label:NPC_ATTRIBUTES[id],icon:ATTRIBUTE_ICONS[id],value:attributes[id]})):[],equipment:equipmentRows(this.actor),gear,capacity:inventoryCapacity(this.actor.system),totalWeight:Math.round(totalWeight*1000)/1000,movementActive:this.actor.system.combat.movement!=='still',movements:Object.entries(MOVEMENTS).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.movement})),distances:movementDistances(this.actor.system.health,mount?.health,mount?.strength).map((r,index)=>({...r,group:index<4?'foot':'mounted',visible:(index<4?'foot':'mounted')===this._movementTab,id:['crawl','walk','dodge','run','horseWalk','trot','gallop'][index],combat:r.combat?`${r.combat.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} ${distanceUnit()}`:'—',firefight:r.firefight?`${r.firefight.toLocaleString(globalThis.game?.i18n?.lang??'pt-BR',{maximumFractionDigits:3})} ${distanceUnit()}`:'—'})),actor:this.actor,editable:this.isEditable,editingSkills:this._editingSkills,hasWork:work.length>0,work,held,hasTwo:held.length===2,health,locations:Object.entries(LOCATIONS).map(([id,label])=>({id,label,...this.actor.system.health.locations[id]})),ranges:Object.entries(ranges).map(([id,label])=>({id,label,selected:id===this.actor.system.combat.range})),armament,martialItems:this.actor.items.filter(i=>i.type==='martial').map(i=>({id:i.id,img:i.img,name:i.name,system:i.system,rapidity:this.rapidityFor(i).total})),hasCharm:charmEnabled(),attributes:Object.entries(this.visibleAttributes).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:attributes[id]})),weapons:rows.filter(s=>s.kind==='weapon').map(s=>({...s,brawl:s.id==='briga',blade:s.id==='faca-espada',expandable:['briga','faca-espada'].includes(s.id),expanded:this._expandedSkills.has(s.id)})),summary:creationSummary(attributes,skills,trained)};
   }
   async mountContext() {
     const link=this.actor.system.mount;
@@ -300,6 +310,22 @@ export class CharacterSheet extends foundry.applications.api.HandlebarsApplicati
     await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:this.actor}),content:`${foundry.utils.escapeHTML(this.actor.name)} ${t("está")} ${verb}.`});
   }
   static async clearMovement() {if(this.isEditable) await this.actor.update({'system.combat.movement':'still','system.combat.movementRound':null,'system.combat.movementCombat':''});}
+  static async editGear(event,button){
+    const entry=this.actor.system.inventory.find(i=>i.id===button.dataset.id);
+    if(!entry||!this.isEditable)return;
+    const values=await foundry.applications.api.DialogV2.prompt({
+      window:{title:entry.name},rejectClose:false,
+      content:'<label>'+t("Nome do item")+'<input name="gearName" required value="'+foundry.utils.escapeHTML(entry.name)+'"></label>'+
+        '<label>'+t("Quantidade do item")+'<input type="number" required min="1" step="1" name="quantity" value="'+entry.quantity+'"></label>'+
+        '<label>'+t("Peso do item em kg")+'<input type="number" required min="0" step="0.01" name="weight" value="'+entry.weight+'"></label>',
+      ok:{label:t("Salvar"),callback:(_,button)=>{
+        const fields=button.form.elements;
+        return {name:fields.gearName.value.trim(),quantity:fields.quantity.valueAsNumber,weight:fields.weight.valueAsNumber};
+      }}
+    });
+    if(values?.name&&Number.isInteger(values.quantity)&&values.quantity>0&&Number.isFinite(values.weight)&&values.weight>=0)
+      await this.actor.update({'system.inventory':this.actor.system.inventory.map(i=>i.id===entry.id?{...i,...values}:i)});
+  }
   static async addGear() {
     if(!this.isEditable) return;
     const name=this.element.querySelector('[data-gear-name]').value.trim(),weight=Number(this.element.querySelector('[data-gear-weight]').value),quantity=Number(this.element.querySelector('[data-gear-quantity]').value);
@@ -525,7 +551,7 @@ export class HorseSheet extends CharacterSheet {
     const context=await foundry.applications.sheets.ActorSheetV2.prototype._prepareContext.call(this,options);
     const actor=this.actor,system=actor.system;
     const gear=[...inventoryItems(actor),...system.inventory];
-    return {...context,actor,tokenImage:this.token?.texture?.src??actor.prototypeToken?.texture?.src??actor.img,editable:this.isEditable,editingSkills:this._editingSkills,hasHorseSkills:Object.values(system.trained).some(Boolean),gear,totalWeight:Math.round(gear.reduce((sum,i)=>sum+i.quantity*i.weight,0)*1000)/1000,health:healthSummary(system.health,system.attributes.strength),locations:Object.entries(HORSE_LOCATIONS).map(([id,label])=>({id,label,...system.health.locations[id]})),attributes:Object.entries(HORSE_ATTRIBUTES).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:system.attributes[id]})),skills:Object.entries(HORSE_SKILLS).filter(([id])=>this._editingSkills||system.trained[id]).map(([id,label])=>({id,label,value:system.skills[id],trained:system.trained[id]})),tricks:system.tricks};
+    return {...context,actor,tokenImage:this.token?.texture?.src??actor.prototypeToken?.texture?.src??actor.img,editable:this.isEditable,editingSkills:this._editingSkills,hasHorseSkills:Object.values(system.trained).some(Boolean),gear,capacity:inventoryCapacity(this.actor.system),totalWeight:Math.round(gear.reduce((sum,i)=>sum+i.quantity*i.weight,0)*1000)/1000,health:healthSummary(system.health,system.attributes.strength),locations:Object.entries(HORSE_LOCATIONS).map(([id,label])=>({id,label,...system.health.locations[id]})),attributes:Object.entries(HORSE_ATTRIBUTES).map(([id,label])=>({id,label,icon:ATTRIBUTE_ICONS[id],value:system.attributes[id]})),skills:Object.entries(HORSE_SKILLS).filter(([id])=>this._editingSkills||system.trained[id]).map(([id,label])=>({id,label,value:system.skills[id],trained:system.trained[id]})),tricks:system.tricks};
   }
   async _onRender(context,options) {
     await super._onRender(context,options);
@@ -612,6 +638,11 @@ registerEncounters();
 
 // Keep hand limits consistent for both the actor sheet and the embedded item sheet.
 Hooks.on('preUpdateItem',(item,changes)=>{
+  const field={weapon:'model',equipment:'kind',ammunition:'ammoKind'}[item.type];
+  if(field&&!game.user.isGM){
+    const system=foundry.utils.expandObject(changes).system;
+    if(system&&(Object.hasOwn(system,'-='+field)||(Object.hasOwn(system,field)&&system[field]!==item.system[field])))return false;
+  }
   if(item.type!=='weapon'||!item.parent) return;
   const data=foundry.utils.mergeObject(item.system.toObject(),foundry.utils.expandObject(changes).system??{},{inplace:false});
   if(!canHold(item.parent.items.filter(i=>i.type==='weapon'),data,item.id)) {ui.notifications.warn(t("As mãos já estão ocupadas: use até duas armas de uma mão ou uma de duas mãos."));item.sheet.render({force:true});return false;}

@@ -9,5 +9,5 @@ export class AmmunitionSheet extends foundry.applications.api.HandlebarsApplicat
  get title() {return `${t("Munição:")} ${this.document.name}`;}
  static DEFAULT_OPTIONS={classes:['boothill','bh-weapon-sheet'],tag:'form',position:{width:440,height:350},form:{submitOnChange:true,closeOnSubmit:false}};
  static PARTS={main:{template:'systems/boothill/templates/ammunition.hbs'}};
- async _prepareContext(options) {return {...await super._prepareContext(options),item:this.document,system:this.document.system,arrow:this.document.system.ammoKind==='arrow',editable:this.isEditable};}
+ async _prepareContext(options) {return {...await super._prepareContext(options),item:this.document,system:this.document.system,arrow:this.document.system.ammoKind==='arrow',isGM:game.user.isGM,editable:this.isEditable};}
 }

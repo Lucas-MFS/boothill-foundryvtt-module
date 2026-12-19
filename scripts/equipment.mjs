@@ -1,3 +1,4 @@
+import {syncAudioButton} from './weapon-audio-config.mjs';
 import {t,distanceUnit} from './localization.mjs';
 import {sceneDistanceFactor} from './movement-ruler.mjs';
 import {throwBase} from './throwing.mjs';
@@ -17,7 +18,7 @@ export class EquipmentData extends foundry.abstract.TypeDataModel {
     price:num(0),weight:num(0),quantity:num(1,true),notes:new StringField({initial:''}),
     bright:num(5),dim:num(10),color:new StringField({initial:'#ffab56'}),
     animation:new StringField({initial:'torch',choices:['torch','pulse','none']}),intensity:num(5,true,10),
-    sound:new StringField({initial:''})
+    sound:new StringField({initial:''}),soundVolume:num(.7,false,1)
   };
  }
  static validateJoint(data){
@@ -27,9 +28,10 @@ export class EquipmentData extends foundry.abstract.TypeDataModel {
 export class EquipmentSheet extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2){
  static DEFAULT_OPTIONS={classes:['boothill','bh-weapon-sheet'],tag:'form',position:{width:430,height:430},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false}};
  static PARTS={main:{template:'systems/boothill/templates/equipment.hbs'}};
+ async _onRender(context,options){await super._onRender(context,options);syncAudioButton(this);}
  async _prepareContext(options){
   const item=this.document,system=item.system;
-  return {...await super._prepareContext(options),item,system,editable:this.isEditable,unit:distanceUnit(),light:system.kind==='light',
+  return {...await super._prepareContext(options),item,system,isGM:game.user.isGM,editable:this.isEditable,unit:distanceUnit(),light:system.kind==='light',
     animations:Object.entries({torch:t('Chama'),pulse:t('Pulsar'),none:t('Sem animação')}).map(([id,label])=>({id,label,selected:id===system.animation}))};
  }
 }
@@ -144,7 +146,7 @@ async function deploy(req,user){
  const before=item.system.quantity;
  let region,spent=false;
  try{
-  if(placed)[region]=await canvas.scene.createEmbeddedDocuments('Region',[{...regionData(title,x,y,level),flags:{boothill:{blast:{count,sound:item.system.sound}}}}]);
+  if(placed)[region]=await canvas.scene.createEmbeddedDocuments('Region',[{...regionData(title,x,y,level),flags:{boothill:{blast:{count,sound:item.system.sound,volume:item.system.soundVolume}}}}]);
   if(placed&&!region)throw Error('Region creation cancelled');
   if(item.system.quantity!==before||!await item.update({'system.quantity':before-count}))throw Error('Equipment quantity changed');
   spent=true;
@@ -204,7 +206,7 @@ export async function resolveBlast(message,remove){
    if(!Array.isArray(selected))return;
    if(!region.parent.regions.has(region.id)||game.user.id!==authority()?.id)return;
    await message.setFlag('boothill','blast.done',true);
-   if(config.sound)try{await foundry.audio.AudioHelper.play({src:config.sound,volume:.7,loop:false},true);}catch(e){console.warn(e);}
+   if(config.sound)try{await foundry.audio.AudioHelper.play({src:config.sound,volume:config.volume??.7,loop:false},true);}catch(e){console.warn(e);}
    for(const index of selected){
     const {token,effect,distance}=targets[index];
     await rollBlast(token,effect,distance,ref.title);
